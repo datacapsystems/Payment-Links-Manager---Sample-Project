@@ -799,11 +799,11 @@
                                             <label class="form-check-label" for="filterOpen">Open</label>
                                         </div>
                                         <div class="form-check">
-                                            <input class="form-check-input" type="checkbox" id="filterPaid">
+                                            <input class="form-check-input" type="checkbox" id="filterPaid" checked>
                                             <label class="form-check-label" for="filterPaid">Paid</label>
                                         </div>
                                         <div class="form-check">
-                                            <input class="form-check-input" type="checkbox" id="filterCancelled">
+                                            <input class="form-check-input" type="checkbox" id="filterCancelled" checked>
                                             <label class="form-check-label" for="filterCancelled">Cancelled</label>
                                         </div>
                                     </div>
@@ -2459,27 +2459,32 @@
                     const startDateValue = document.getElementById('startDate').value;
                     const endDateValue = document.getElementById('endDate').value;
 
+                    // Add search filter - only use API search for pure numeric invoice numbers
+                    // Email, phone, and name searches will be done client-side after loading
+                    let clientSideSearchQuery = '';
+                    if (searchQuery) {
+                        // Only treat as invoice number if it's purely numeric
+                        if (/^\d+$/.test(searchQuery)) {
+                            // Pure numeric - use API invoice search
+                        } else {
+                            // Contains letters or special chars - filter client-side
+                            clientSideSearchQuery = searchQuery.toLowerCase();
+                        }
+                    }
+
                     // Build URL parameters
                     const params = new URLSearchParams();
                     params.append('includeOpen', includeOpen);
                     params.append('includePaid', includePaid);
                     params.append('includeCancelled', includeCancelled);
-                    params.append('pageSize', this.itemsPerPage);
-                    params.append('pageNumber', this.serverPageNumber);
+                    // Use larger page size for client-side filtering to get more results
+                    params.append('pageSize', clientSideSearchQuery ? 100 : this.itemsPerPage);
+                    params.append('pageNumber', clientSideSearchQuery ? 0 : this.serverPageNumber);
                     params.append('overrideMerchantId', this.merchantId);
                     
-                    // Add search filter - detect if it's an email, phone number, or invoice number
-                    if (searchQuery) {
-                        if (searchQuery.includes('@')) {
-                            // Looks like an email address
-                            params.append('emailAddress', searchQuery);
-                        } else if (/^[\d\s\-\+\(\)]+$/.test(searchQuery) && searchQuery.replace(/\D/g, '').length >= 7) {
-                            // Looks like a phone number (contains mostly digits, at least 7 digits)
-                            params.append('phoneNumber', searchQuery);
-                        } else {
-                            // Treat as invoice number(s)
-                            params.append('invoiceNumbers', searchQuery);
-                        }
+                    // Add invoice number search to API if not doing client-side search
+                    if (searchQuery && !clientSideSearchQuery) {
+                        params.append('invoiceNumbers', searchQuery);
                     }
                     
                     if (startDateValue) {
@@ -2518,7 +2523,21 @@
                             this.totalPages = 1;
                         }
                         
-                        this.renderPaymentLinks(this.paymentLinks);
+                        // Apply client-side filtering for email/phone searches
+                        let filteredLinks = this.paymentLinks;
+                        if (clientSideSearchQuery) {
+                            filteredLinks = this.paymentLinks.filter(link => {
+                                const methods = link.communicationMethods || [];
+                                return methods.some(m => {
+                                    const address = (m.deliveryAddress || '').toLowerCase();
+                                    return address.includes(clientSideSearchQuery);
+                                });
+                            });
+                            this.totalItems = filteredLinks.length;
+                            this.totalPages = Math.max(1, Math.ceil(this.totalItems / this.itemsPerPage));
+                        }
+                        
+                        this.renderPaymentLinks(filteredLinks);
                         this.updatePaginationControls();
                     } else {
                         container.innerHTML = `
