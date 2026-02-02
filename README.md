@@ -1,6 +1,6 @@
-# PayLink Management Tool
+# Payment Link Management Tool
 
-A web-based management interface for creating and managing Datacap PayLink payment links. This single-page HTML application provides a complete solution for merchants to create, manage, and track payment links.
+A web-based management interface for creating and managing Datacap payment links. This single-page HTML application provides a complete solution for merchants to create, manage, and track payment links.
 
 ## Features
 
