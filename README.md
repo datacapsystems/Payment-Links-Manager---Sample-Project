@@ -24,17 +24,77 @@ A web-based management interface for creating and managing Datacap PayLink payme
 
 ### Installation
 
-1. Clone or download this repository
-2. Open `paymentlink-management-tool.html` in a web browser
-3. Navigate to the **Settings** tab
-4. Enter your credentials:
-   - **Merchant ID**: Your Datacap merchant identifier
-   - **API Key**: Your PayLink API key
-5. Select your environment (Certification or Production)
-6. Click **Test Connection** to verify your credentials
-7. Optionally check "Save credentials to browser storage" to persist settings
+Due to browser CORS (Cross-Origin Resource Sharing) restrictions, this tool cannot make API calls when opened directly from the filesystem. Choose one of the following options:
+
+#### Option 1: Use a Local Web Server (Recommended)
+
+**Using Python:**
+```bash
+# Python 3
+cd paylink-management-tool
+python -m http.server 8080
+
+# Then open http://localhost:8080/paymentlink-management-tool.html
+```
+
+**Using Node.js:**
+```bash
+# Install http-server globally
+npm install -g http-server
+
+# Run the server
+cd paylink-management-tool
+http-server -p 8080
+
+# Then open http://localhost:8080/paymentlink-management-tool.html
+```
+
+**Using VS Code:**
+- Install the "Live Server" extension
+- Right-click `paymentlink-management-tool.html` and select "Open with Live Server"
+
+#### Option 2: Launch Chrome with CORS Disabled (Development Only)
+
+> ⚠️ **Warning**: This disables important security features. Only use for development/testing, and close this browser instance when done.
+
+**Windows:**
+```cmd
+# Close all Chrome instances first, then run:
+"C:\Program Files\Google\Chrome\Application\chrome.exe" --disable-web-security --disable-gpu --user-data-dir="%TEMP%\chrome_dev"
+```
+
+**macOS:**
+```bash
+# Close all Chrome instances first, then run:
+open -na "Google Chrome" --args --disable-web-security --disable-gpu --user-data-dir="/tmp/chrome_dev"
+```
+
+**Linux:**
+```bash
+# Close all Chrome instances first, then run:
+google-chrome --disable-web-security --disable-gpu --user-data-dir="/tmp/chrome_dev"
+```
+
+Then open the HTML file directly in this browser instance.
+
+#### Option 3: Host Online
+
+Deploy to any static hosting service:
+- GitHub Pages
+- Netlify
+- Vercel
+- AWS S3 + CloudFront
 
 ### Configuration
+
+1. Open the tool using one of the methods above
+2. Navigate to the **Settings** tab
+3. Enter your credentials:
+   - **Merchant ID**: Your Datacap merchant identifier
+   - **API Key**: Your PayLink API key
+4. Select your environment (Certification or Production)
+5. Click **Test Connection** to verify your credentials
+6. Optionally check "Save credentials to browser storage" to persist settings
 
 #### API Environments
 
