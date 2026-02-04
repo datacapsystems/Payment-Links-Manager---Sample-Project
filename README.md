@@ -24,44 +24,13 @@ A web-based management interface for creating and managing Datacap payment links
 
 ### Installation
 
-Due to browser CORS (Cross-Origin Resource Sharing) restrictions, this tool cannot make API calls when opened directly from the filesystem. Choose one of the following options:
+Due to browser CORS (Cross-Origin Resource Sharing) restrictions, this tool cannot make API calls when opened directly from the filesystem. You have two options:
 
-#### Option 1: Host Online (Recommended)
+#### Option 1: Host on a Web Server (Recommended)
 
-Deploy to any static hosting service:
-- **GitHub Pages** - Free hosting directly from your repository
-- **Netlify** - Free tier with automatic deployments
-- **Vercel** - Free tier with automatic deployments
-- **AWS S3 + CloudFront** - Scalable cloud hosting
+Deploy the HTML file to any web server or static hosting service. This can be a cloud hosting provider, your own web server, or a local development server.
 
-#### Option 2: Use a Local Web Server
-
-**Using Python:**
-```bash
-# Python 3
-cd paylink-management-tool
-python -m http.server 8080
-
-# Then open http://localhost:8080/paymentlink-management-tool.html
-```
-
-**Using Node.js:**
-```bash
-# Install http-server globally
-npm install -g http-server
-
-# Run the server
-cd paylink-management-tool
-http-server -p 8080
-
-# Then open http://localhost:8080/paymentlink-management-tool.html
-```
-
-**Using VS Code:**
-- Install the "Live Server" extension
-- Right-click `paymentlink-management-tool.html` and select "Open with Live Server"
-
-#### Option 3: Launch Chrome with CORS Disabled (Development Only)
+#### Option 2: Launch Chrome with CORS Disabled (Development Only)
 
 > ⚠️ **Warning**: This disables important security features. Only use for development/testing, and close this browser instance when done.
 
