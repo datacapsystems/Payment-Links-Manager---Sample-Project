@@ -141,10 +141,83 @@ paylink-management-tool/
 
 ## Security Considerations
 
-- **Credentials**: API credentials are stored in browser localStorage only if you explicitly enable "Save credentials to browser storage"
-- **HTTPS**: Always use HTTPS in production environments
+### Sample Project Security
+
+This tool is designed as a **sample/demo application** to help partners understand and integrate with the PayLink API. The current implementation includes:
+
+- **Client-Side Encryption**: Credentials are encrypted using AES-256-GCM before being stored in browser localStorage
+- **Encryption Key**: A unique encryption key is generated per browser and stored separately in localStorage
+
+**What this protects against:**
+- Casual viewing of browser storage
+- Simple scraping tools
+- Credentials being immediately visible in DevTools
+
+**What this does NOT protect against:**
+- Malicious JavaScript running on the same page (XSS attacks)
+- Someone with full access to the browser or computer
+- The encryption key is stored alongside the encrypted data in localStorage
+
+### Production Deployment Recommendations
+
+For production implementations, we strongly recommend the following security enhancements:
+
+#### 1. Server-Side Credential Storage (Recommended)
+
+Instead of storing API credentials in the browser, implement a backend service:
+
+```
+Browser → Your Backend Server → PayLink API
+```
+
+**Benefits:**
+- Credentials never touch the browser
+- Centralized credential management
+- Audit logging capabilities
+- Can implement rate limiting and additional security controls
+
+**Implementation approach:**
+- Create a backend API (Node.js, .NET, Python, etc.)
+- Store credentials securely on the server (environment variables, secrets manager)
+- Frontend calls your backend, which proxies requests to PayLink API
+- Implement user authentication to control access
+
+#### 2. Environment Variables
+
+Never hardcode credentials. Use environment variables or a secrets management service:
+- AWS Secrets Manager
+- Azure Key Vault
+- HashiCorp Vault
+- Environment variables on your server
+
+#### 3. HTTPS Only
+
+Always deploy behind HTTPS in production. Never transmit credentials over unencrypted connections.
+
+#### 4. Access Controls
+
+- Implement user authentication before allowing access to the tool
+- Use role-based access control (RBAC) for different permission levels
+- Log all payment link creation and management actions
+
+#### 5. Content Security Policy (CSP)
+
+Add CSP headers to prevent XSS attacks:
+```
+Content-Security-Policy: default-src 'self'; script-src 'self' cdn.jsdelivr.net; style-src 'self' cdn.jsdelivr.net;
+```
+
+#### 6. API Key Rotation
+
+- Rotate API keys periodically
+- Use separate API keys for certification vs. production
+- Revoke compromised keys immediately
+
+### Additional Security Notes
+
 - **API Keys**: Never commit API keys to version control
-- **Twilio Secrets**: Twilio credentials are sent with payment requests for SMS functionality - ensure your API endpoint is secure
+- **Twilio Secrets**: Twilio credentials are sent with payment requests for SMS functionality - ensure your deployment is secure
+- **Browser Storage**: If users uncheck "Save credentials locally", no credentials are persisted
 
 ## Browser Support
 
