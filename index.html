@@ -1,0 +1,3311 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PayLink Management Tool</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.0/font/bootstrap-icons.css" rel="stylesheet">
+    <style>
+        .nav-pills .nav-link.active {
+            background-color: #0d6efd;
+        }
+        .card-header {
+            background-color: #f8f9fa;
+            border-bottom: 1px solid #dee2e6;
+        }
+        .environment-indicator {
+            position: fixed;
+            top: 10px;
+            right: 10px;
+            z-index: 1000;
+            padding: 5px 10px;
+            border-radius: 15px;
+            font-size: 0.8rem;
+            font-weight: bold;
+        }
+        .environment-cert {
+            background-color: #ffc107;
+            color: #000;
+        }
+        .environment-prod {
+            background-color: #dc3545;
+            color: #fff;
+        }
+        .color-preview {
+            width: 30px;
+            height: 30px;
+            border-radius: 5px;
+            border: 1px solid #ccc;
+            display: inline-block;
+            vertical-align: middle;
+        }
+        .payment-link-item {
+            transition: all 0.3s;
+        }
+        .payment-link-item:hover {
+            background-color: #f8f9fa;
+        }
+        .status-badge {
+            font-size: 0.75rem;
+        }
+        .form-floating {
+            margin-bottom: 1rem;
+        }
+        .help-text {
+            font-size: 0.875rem;
+            color: #6c757d;
+        }
+        .required-field::after {
+            content: " *";
+            color: #dc3545;
+        }
+        .form-section {
+            border-left: 4px solid #0d6efd;
+            padding-left: 1rem;
+            margin-bottom: 2rem;
+        }
+        .calculation-display {
+            background-color: #e3f2fd;
+            border: 1px solid #bbdefb;
+            border-radius: 0.375rem;
+            padding: 1rem;
+        }
+        .tip-percentage-btn {
+            margin: 0.2rem;
+        }
+        .item-row {
+            background-color: #f8f9fa;
+            border: 1px solid #dee2e6;
+            border-radius: 0.375rem;
+            padding: 1rem;
+            margin-bottom: 1rem;
+        }
+        .copy-button {
+            cursor: pointer;
+        }
+        .loading-spinner {
+            display: none;
+        }
+        .alert-custom {
+            border-left: 4px solid;
+        }
+        .alert-info-custom {
+            border-left-color: #0dcaf0;
+        }
+        .alert-success-custom {
+            border-left-color: #198754;
+        }
+        .alert-warning-custom {
+            border-left-color: #ffc107;
+        }
+        .alert-danger-custom {
+            border-left-color: #dc3545;
+        }
+    </style>
+</head>
+<body>
+    <!-- Environment Indicator -->
+    <div id="environmentIndicator" class="environment-indicator environment-cert">CERT</div>
+
+    <div class="container-fluid">
+        <div class="row">
+            <!-- Sidebar Navigation -->
+            <div class="col-md-3 col-lg-2 bg-light sidebar">
+                <div class="position-sticky pt-3">
+                    <h5 class="text-center mb-4">
+                        <i class="bi bi-credit-card-2-front"></i>
+                        Payment Link Manager
+                    </h5>
+                    
+                    <ul class="nav flex-column nav-pills" id="mainNav">
+                        <li class="nav-item">
+                            <a class="nav-link active" data-tab="settings" href="#settings">
+                                <i class="bi bi-gear"></i> Settings
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" data-tab="create" href="#create">
+                                <i class="bi bi-plus-circle"></i> Create Link
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" data-tab="manage" href="#manage">
+                                <i class="bi bi-list-ul"></i> Manage Links
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" data-tab="templates" href="#templates">
+                                <i class="bi bi-bookmark"></i> Templates
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" data-tab="help" href="#help">
+                                <i class="bi bi-question-circle"></i> Help
+                            </a>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+
+            <!-- Main Content -->
+            <div class="col-md-9 col-lg-10 main-content">
+                <!-- Settings Tab -->
+                <div id="settings" class="tab-content active">
+                    <h2><i class="bi bi-gear"></i> Settings & Authentication</h2>
+                    
+                    <div class="row">
+                        <div class="col-lg-6">
+                            <div class="card">
+                                <div class="card-header">
+                                    <h5>API Configuration</h5>
+                                </div>
+                                <div class="card-body">
+                                    <form id="settingsForm">
+                                        <div class="form-floating mb-3">
+                                            <select class="form-select" id="environment">
+                                                <option value="cert" selected>Certification (Testing)</option>
+                                                <option value="prod">Production</option>
+                                            </select>
+                                            <label for="environment" class="required-field">Environment</label>
+                                        </div>
+
+                                        <div class="form-floating mb-3">
+                                            <input type="text" class="form-control" id="merchantId" placeholder="Merchant ID">
+                                            <label for="merchantId" class="required-field">Merchant ID</label>
+                                            <div class="help-text">Your Datacap Merchant ID</div>
+                                        </div>
+
+                                        <div class="form-floating mb-3">
+                                            <input type="password" class="form-control" id="apiKey" placeholder="API Key">
+                                            <label for="apiKey" class="required-field">API Key</label>
+                                            <div class="help-text">Your API Key for authentication</div>
+                                        </div>
+
+                                        <div class="form-check mb-3">
+                                            <input class="form-check-input" type="checkbox" id="saveCredentials" checked>
+                                            <label class="form-check-label" for="saveCredentials">
+                                                Save credentials locally
+                                            </label>
+                                            <div class="help-text">Credentials are stored encrypted in browser storage</div>
+                                        </div>
+
+                                        <hr class="my-3">
+                                        <h6><i class="bi bi-phone"></i> Twilio SMS Configuration (Optional)</h6>
+                                        <div class="help-text mb-2">Required for SMS communication methods</div>
+
+                                        <div class="form-floating mb-3">
+                                            <input type="text" class="form-control" id="twilioAccountSid" placeholder="Twilio Account SID">
+                                            <label for="twilioAccountSid">Twilio Account SID</label>
+                                        </div>
+
+                                        <div class="form-floating mb-3">
+                                            <input type="text" class="form-control" id="twilioApiKey" placeholder="Twilio API Key">
+                                            <label for="twilioApiKey">Twilio API Key</label>
+                                        </div>
+
+                                        <div class="form-floating mb-3">
+                                            <input type="password" class="form-control" id="twilioApiSecret" placeholder="Twilio API Secret">
+                                            <label for="twilioApiSecret">Twilio API Secret</label>
+                                        </div>
+
+                                        <div class="form-floating mb-3">
+                                            <input type="text" class="form-control" id="twilioFromPhoneNumber" placeholder="+1234567890">
+                                            <label for="twilioFromPhoneNumber">Twilio From Phone Number</label>
+                                            <div class="help-text">Format: +1234567890</div>
+                                        </div>
+
+                                        <div class="d-flex gap-2 flex-wrap">
+                                            <button type="button" class="btn btn-primary" id="testConnection">
+                                                <span class="loading-spinner spinner-border spinner-border-sm me-2" role="status"></span>
+                                                Test Connection
+                                            </button>
+                                            <button type="button" class="btn btn-success" id="saveSettings">Save Settings</button>
+                                            <button type="button" class="btn btn-warning" id="loadTestDefaults">
+                                                <i class="bi bi-box-arrow-in-down"></i> Load Test Defaults
+                                            </button>
+                                        </div>
+                                    </form>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="col-lg-6">
+                            <div class="card">
+                                <div class="card-header">
+                                    <h5>Connection Status</h5>
+                                </div>
+                                <div class="card-body">
+                                    <div id="connectionStatus" class="alert alert-info alert-custom alert-info-custom">
+                                        <i class="bi bi-info-circle"></i> Not tested yet
+                                    </div>
+                                    
+                                    <h6>Current Configuration:</h6>
+                                    <ul class="list-unstyled">
+                                        <li><strong>Environment:</strong> <span id="currentEnvironment">Certification</span></li>
+                                        <li><strong>API URL:</strong> <span id="currentApiUrl">https://paylink-cert.dcap.com/api/v1/</span></li>
+                                        <li><strong>Merchant ID:</strong> <span id="currentMerchantId">Not set</span></li>
+                                    </ul>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <!-- Create Link Tab -->
+                <div id="create" class="tab-content">
+                    <h2><i class="bi bi-plus-circle"></i> Create Payment Link</h2>
+                    
+                    <form id="createPaymentLinkForm">
+                        <!-- Display Properties -->
+                        <div class="form-section">
+                            <h4>Display & Branding</h4>
+                            <div class="form-floating mb-3">
+                                <input type="text" class="form-control" id="merchantName" placeholder="Merchant Name">
+                                <label for="merchantName" class="required-field">Merchant Name</label>
+                            </div>
+
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <div class="form-floating mb-3">
+                                        <input type="text" class="form-control" id="initialMessage" placeholder="Initial Message">
+                                        <label for="initialMessage">Initial Message</label>
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <div class="form-floating mb-3">
+                                        <input type="text" class="form-control" id="thankYouMessage" placeholder="Thank You Message">
+                                        <label for="thankYouMessage">Thank You Message</label>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <div class="form-floating mb-3">
+                                        <input type="text" class="form-control" id="additionalMessageHeader" placeholder="Additional Message Header">
+                                        <label for="additionalMessageHeader">Additional Message Header</label>
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <div class="form-floating mb-3">
+                                        <input type="text" class="form-control" id="orderItemsHeader" placeholder="Order Items Header">
+                                        <label for="orderItemsHeader">Order Items Header</label>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="form-floating mb-3">
+                                <textarea class="form-control" id="additionalMessage" placeholder="Additional Message" style="height: 100px"></textarea>
+                                <label for="additionalMessage">Additional Message</label>
+                            </div>
+
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <div class="form-floating mb-3">
+                                        <input type="text" class="form-control" id="receiptHeader" placeholder="Receipt Header">
+                                        <label for="receiptHeader">Receipt Header</label>
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <div class="form-floating mb-3">
+                                        <input type="text" class="form-control" id="invitationSubject" placeholder="Invitation Subject">
+                                        <label for="invitationSubject">Invitation Subject</label>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="form-floating mb-3">
+                                <input type="text" class="form-control" id="smsReceiptMessage" placeholder="SMS Receipt Message">
+                                <label for="smsReceiptMessage">SMS Receipt Message</label>
+                                <div class="help-text">Message sent via SMS when receipt is delivered</div>
+                            </div>
+
+                            <div class="form-check mb-3">
+                                <input class="form-check-input" type="checkbox" id="requireGoogleCaptcha">
+                                <label class="form-check-label" for="requireGoogleCaptcha">
+                                    Require Google reCAPTCHA
+                                </label>
+                            </div>
+
+                            <!-- Color Schemes -->
+                            <div class="accordion" id="colorSchemeAccordion">
+                                <div class="accordion-item">
+                                    <h2 class="accordion-header">
+                                        <button class="accordion-button" type="button" data-bs-toggle="collapse" data-bs-target="#colorSchemeCollapse">
+                                            Color Scheme Customization
+                                        </button>
+                                    </h2>
+                                    <div id="colorSchemeCollapse" class="accordion-collapse collapse show" data-bs-parent="#colorSchemeAccordion">
+                                        <div class="accordion-body">
+                                            <div class="row">
+                                                <div class="col-md-6">
+                                                    <h6>Light Mode Colors</h6>
+                                                    <div class="row mb-1">
+                                                        <div class="col-6"><small class="text-muted"><strong>Color</strong> | <strong>Hex Value</strong></small></div>
+                                                        <div class="col-6"><small class="text-muted"><strong>Color</strong> | <strong>Hex Value</strong></small></div>
+                                                    </div>
+                                                    <div class="row mb-2">
+                                                        <div class="col-6">
+                                                            <label for="lightBodyBackground" class="form-label small">Body Background</label>
+                                                            <div class="input-group input-group-sm">
+                                                                <input type="color" class="form-control form-control-color color-picker" id="lightBodyBackground" value="#f6f9fc">
+                                                                <input type="text" class="form-control hex-input" data-color-target="lightBodyBackground" value="#f6f9fc" maxlength="7">
+                                                            </div>
+                                                        </div>
+                                                        <div class="col-6">
+                                                            <label for="lightHeaderBackground" class="form-label small">Header Background</label>
+                                                            <div class="input-group input-group-sm">
+                                                                <input type="color" class="form-control form-control-color color-picker" id="lightHeaderBackground" value="#2248c1">
+                                                                <input type="text" class="form-control hex-input" data-color-target="lightHeaderBackground" value="#2248c1" maxlength="7">
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                    <div class="row mb-2">
+                                                        <div class="col-6">
+                                                            <label for="lightFontColor" class="form-label small">Font Color</label>
+                                                            <div class="input-group input-group-sm">
+                                                                <input type="color" class="form-control form-control-color color-picker" id="lightFontColor" value="#3a3a3a">
+                                                                <input type="text" class="form-control hex-input" data-color-target="lightFontColor" value="#3a3a3a" maxlength="7">
+                                                            </div>
+                                                        </div>
+                                                        <div class="col-6">
+                                                            <label for="lightHeaderFontColor" class="form-label small">Header Font</label>
+                                                            <div class="input-group input-group-sm">
+                                                                <input type="color" class="form-control form-control-color color-picker" id="lightHeaderFontColor" value="#ffffff">
+                                                                <input type="text" class="form-control hex-input" data-color-target="lightHeaderFontColor" value="#ffffff" maxlength="7">
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                    <div class="row mb-2">
+                                                        <div class="col-6">
+                                                            <label for="lightCalloutBackground" class="form-label small">Callout Background</label>
+                                                            <div class="input-group input-group-sm">
+                                                                <input type="color" class="form-control form-control-color color-picker" id="lightCalloutBackground" value="#EBE7D9">
+                                                                <input type="text" class="form-control hex-input" data-color-target="lightCalloutBackground" value="#EBE7D9" maxlength="7">
+                                                            </div>
+                                                        </div>
+                                                        <div class="col-6">
+                                                            <label for="lightButtonUnselected" class="form-label small">Button Unselected</label>
+                                                            <div class="input-group input-group-sm">
+                                                                <input type="color" class="form-control form-control-color color-picker" id="lightButtonUnselected" value="#75051E">
+                                                                <input type="text" class="form-control hex-input" data-color-target="lightButtonUnselected" value="#75051E" maxlength="7">
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                    <div class="row mb-2">
+                                                        <div class="col-6">
+                                                            <label for="lightButtonHover" class="form-label small">Button Hover</label>
+                                                            <div class="input-group input-group-sm">
+                                                                <input type="color" class="form-control form-control-color color-picker" id="lightButtonHover" value="#C7000D">
+                                                                <input type="text" class="form-control hex-input" data-color-target="lightButtonHover" value="#C7000D" maxlength="7">
+                                                            </div>
+                                                        </div>
+                                                        <div class="col-6">
+                                                            <label for="lightButtonSelected" class="form-label small">Button Selected</label>
+                                                            <div class="input-group input-group-sm">
+                                                                <input type="color" class="form-control form-control-color color-picker" id="lightButtonSelected" value="#A8000B">
+                                                                <input type="text" class="form-control hex-input" data-color-target="lightButtonSelected" value="#A8000B" maxlength="7">
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                    <div class="row mb-2">
+                                                        <div class="col-4">
+                                                            <label for="lightButtonTextUnselected" class="form-label small">Btn Text Unsel</label>
+                                                            <div class="input-group input-group-sm">
+                                                                <input type="color" class="form-control form-control-color color-picker" id="lightButtonTextUnselected" value="#EBE7D9">
+                                                                <input type="text" class="form-control hex-input" data-color-target="lightButtonTextUnselected" value="#EBE7D9" maxlength="7">
+                                                            </div>
+                                                        </div>
+                                                        <div class="col-4">
+                                                            <label for="lightButtonTextHover" class="form-label small">Btn Text Hover</label>
+                                                            <div class="input-group input-group-sm">
+                                                                <input type="color" class="form-control form-control-color color-picker" id="lightButtonTextHover" value="#DEDEDE">
+                                                                <input type="text" class="form-control hex-input" data-color-target="lightButtonTextHover" value="#DEDEDE" maxlength="7">
+                                                            </div>
+                                                        </div>
+                                                        <div class="col-4">
+                                                            <label for="lightButtonTextSelected" class="form-label small">Btn Text Sel</label>
+                                                            <div class="input-group input-group-sm">
+                                                                <input type="color" class="form-control form-control-color color-picker" id="lightButtonTextSelected" value="#D9D9D9">
+                                                                <input type="text" class="form-control hex-input" data-color-target="lightButtonTextSelected" value="#D9D9D9" maxlength="7">
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                    <label class="form-label small mt-2"><strong>Logo URL</strong></label>
+                                                    <div class="mb-2">
+                                                        <input type="url" class="form-control form-control-sm" id="lightHeaderLogoUrl" placeholder="Header Logo URL">
+                                                    </div>
+                                                </div>
+                                                <div class="col-md-6">
+                                                    <h6>Dark Mode Colors</h6>
+                                                    <div class="row mb-1">
+                                                        <div class="col-6"><small class="text-muted"><strong>Color</strong> | <strong>Hex Value</strong></small></div>
+                                                        <div class="col-6"><small class="text-muted"><strong>Color</strong> | <strong>Hex Value</strong></small></div>
+                                                    </div>
+                                                    <div class="row mb-2">
+                                                        <div class="col-6">
+                                                            <label for="darkBodyBackground" class="form-label small">Body Background</label>
+                                                            <div class="input-group input-group-sm">
+                                                                <input type="color" class="form-control form-control-color color-picker" id="darkBodyBackground" value="#222222">
+                                                                <input type="text" class="form-control hex-input" data-color-target="darkBodyBackground" value="#222222" maxlength="7">
+                                                            </div>
+                                                        </div>
+                                                        <div class="col-6">
+                                                            <label for="darkHeaderBackground" class="form-label small">Header Background</label>
+                                                            <div class="input-group input-group-sm">
+                                                                <input type="color" class="form-control form-control-color color-picker" id="darkHeaderBackground" value="#1a73e8">
+                                                                <input type="text" class="form-control hex-input" data-color-target="darkHeaderBackground" value="#1a73e8" maxlength="7">
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                    <div class="row mb-2">
+                                                        <div class="col-6">
+                                                            <label for="darkFontColor" class="form-label small">Font Color</label>
+                                                            <div class="input-group input-group-sm">
+                                                                <input type="color" class="form-control form-control-color color-picker" id="darkFontColor" value="#ffffff">
+                                                                <input type="text" class="form-control hex-input" data-color-target="darkFontColor" value="#ffffff" maxlength="7">
+                                                            </div>
+                                                        </div>
+                                                        <div class="col-6">
+                                                            <label for="darkHeaderFontColor" class="form-label small">Header Font</label>
+                                                            <div class="input-group input-group-sm">
+                                                                <input type="color" class="form-control form-control-color color-picker" id="darkHeaderFontColor" value="#ffffff">
+                                                                <input type="text" class="form-control hex-input" data-color-target="darkHeaderFontColor" value="#ffffff" maxlength="7">
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                    <div class="row mb-2">
+                                                        <div class="col-6">
+                                                            <label for="darkCalloutBackground" class="form-label small">Callout Background</label>
+                                                            <div class="input-group input-group-sm">
+                                                                <input type="color" class="form-control form-control-color color-picker" id="darkCalloutBackground" value="#3b3b3b">
+                                                                <input type="text" class="form-control hex-input" data-color-target="darkCalloutBackground" value="#3b3b3b" maxlength="7">
+                                                            </div>
+                                                        </div>
+                                                        <div class="col-6">
+                                                            <label for="darkButtonUnselected" class="form-label small">Button Unselected</label>
+                                                            <div class="input-group input-group-sm">
+                                                                <input type="color" class="form-control form-control-color color-picker" id="darkButtonUnselected" value="#2e2e2e">
+                                                                <input type="text" class="form-control hex-input" data-color-target="darkButtonUnselected" value="#2e2e2e" maxlength="7">
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                    <div class="row mb-2">
+                                                        <div class="col-6">
+                                                            <label for="darkButtonHover" class="form-label small">Button Hover</label>
+                                                            <div class="input-group input-group-sm">
+                                                                <input type="color" class="form-control form-control-color color-picker" id="darkButtonHover" value="#3a3a3a">
+                                                                <input type="text" class="form-control hex-input" data-color-target="darkButtonHover" value="#3a3a3a" maxlength="7">
+                                                            </div>
+                                                        </div>
+                                                        <div class="col-6">
+                                                            <label for="darkButtonSelected" class="form-label small">Button Selected</label>
+                                                            <div class="input-group input-group-sm">
+                                                                <input type="color" class="form-control form-control-color color-picker" id="darkButtonSelected" value="#1a73e8">
+                                                                <input type="text" class="form-control hex-input" data-color-target="darkButtonSelected" value="#1a73e8" maxlength="7">
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                    <div class="row mb-2">
+                                                        <div class="col-4">
+                                                            <label for="darkButtonTextUnselected" class="form-label small">Btn Text Unsel</label>
+                                                            <div class="input-group input-group-sm">
+                                                                <input type="color" class="form-control form-control-color color-picker" id="darkButtonTextUnselected" value="#d1d1d1">
+                                                                <input type="text" class="form-control hex-input" data-color-target="darkButtonTextUnselected" value="#d1d1d1" maxlength="7">
+                                                            </div>
+                                                        </div>
+                                                        <div class="col-4">
+                                                            <label for="darkButtonTextHover" class="form-label small">Btn Text Hover</label>
+                                                            <div class="input-group input-group-sm">
+                                                                <input type="color" class="form-control form-control-color color-picker" id="darkButtonTextHover" value="#ffffff">
+                                                                <input type="text" class="form-control hex-input" data-color-target="darkButtonTextHover" value="#ffffff" maxlength="7">
+                                                            </div>
+                                                        </div>
+                                                        <div class="col-4">
+                                                            <label for="darkButtonTextSelected" class="form-label small">Btn Text Sel</label>
+                                                            <div class="input-group input-group-sm">
+                                                                <input type="color" class="form-control form-control-color color-picker" id="darkButtonTextSelected" value="#ffffff">
+                                                                <input type="text" class="form-control hex-input" data-color-target="darkButtonTextSelected" value="#ffffff" maxlength="7">
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                    <label class="form-label small mt-2"><strong>Logo URL</strong></label>
+                                                    <div class="mb-2">
+                                                        <input type="url" class="form-control form-control-sm" id="darkHeaderLogoUrl" placeholder="Dark Header Logo URL">
+                                                    </div>
+                                                </div>
+                                            </div>
+
+                                            <div class="row">
+                                                <div class="col-md-4">
+                                                    <div class="form-floating mb-2">
+                                                        <input type="url" class="form-control" id="favicon32x32Url" placeholder="32x32 Favicon URL">
+                                                        <label for="favicon32x32Url">32x32 Favicon URL</label>
+                                                    </div>
+                                                </div>
+                                                <div class="col-md-4">
+                                                    <div class="form-floating mb-2">
+                                                        <input type="url" class="form-control" id="favicon180x180Url" placeholder="180x180 Favicon URL">
+                                                        <label for="favicon180x180Url">180x180 Favicon URL</label>
+                                                    </div>
+                                                </div>
+                                                <div class="col-md-4">
+                                                    <div class="form-floating mb-2">
+                                                        <input type="url" class="form-control" id="favicon192x192Url" placeholder="192x192 Favicon URL">
+                                                        <label for="favicon192x192Url">192x192 Favicon URL</label>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Line Items -->
+                            <div class="form-section">
+                                <h4>Line Items</h4>
+                                <div id="lineItems"></div>
+                                <button type="button" class="btn btn-outline-primary" id="addLineItem">
+                                    <i class="bi bi-plus"></i> Add Item
+                                </button>
+                                <div class="calculation-display mt-3">
+                                    <strong>Line Items Subtotal:</strong> $<span id="lineItemsSubtotal">0.00</span>
+                                </div>
+                            </div>
+
+                            <!-- Transaction Details -->
+                            <div class="form-section">
+                                <h4>Transaction Details</h4>
+                                <div class="row">
+                                    <div class="col-md-6">
+                                        <div class="form-floating mb-3">
+                                            <input type="text" class="form-control" id="invoiceNo" placeholder="Invoice Number">
+                                            <label for="invoiceNo" class="required-field">Invoice Number</label>
+                                            <button type="button" class="btn btn-sm btn-outline-secondary mt-1" id="generateInvoice">Generate</button>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="row">
+                                    <div class="col-md-3">
+                                        <div class="form-floating mb-3">
+                                            <input type="number" class="form-control fee-input" id="paymentFeeAmount" step="0.01" min="0" placeholder="Fee Amount">
+                                            <label for="paymentFeeAmount">Payment Fee</label>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-3">
+                                        <div class="form-floating mb-3">
+                                            <input type="number" class="form-control fee-input" id="taxAmount" step="0.01" min="0" placeholder="Tax Amount">
+                                            <label for="taxAmount">Tax Amount</label>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-3">
+                                        <div class="form-floating mb-3">
+                                            <input type="number" class="form-control fee-input" id="surchargeAmount" step="0.01" min="0" placeholder="Surcharge Amount">
+                                            <label for="surchargeAmount">Surcharge</label>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-3">
+                                        <div class="form-floating mb-3">
+                                            <input type="number" class="form-control" id="amount" step="0.01" min="0" placeholder="Total Amount" readonly style="background-color: #e9ecef; font-weight: bold;">
+                                            <label for="amount" class="required-field">Total Amount</label>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="form-floating mb-3">
+                                    <input type="text" class="form-control" id="paymentFeeDescription" placeholder="Fee Description">
+                                    <label for="paymentFeeDescription">Payment Fee Description</label>
+                                </div>
+                            </div>
+
+                            <!-- Tip Configuration -->
+                            <div class="form-section">
+                                <h4>Tip Configuration</h4>
+                                <div class="form-check mb-3">
+                                    <input class="form-check-input" type="checkbox" id="includeTip">
+                                    <label class="form-check-label" for="includeTip">Enable Tips</label>
+                                </div>
+                                <div id="tipConfiguration" style="display: none;">
+                                    <label class="form-label">Allowed Tip Percentages:</label>
+                                    <div id="tipPercentages">
+                                        <button type="button" class="btn btn-outline-primary tip-percentage-btn" data-percentage="0.15">15%</button>
+                                        <button type="button" class="btn btn-outline-primary tip-percentage-btn" data-percentage="0.18">18%</button>
+                                        <button type="button" class="btn btn-outline-primary tip-percentage-btn" data-percentage="0.20">20%</button>
+                                        <button type="button" class="btn btn-outline-primary tip-percentage-btn" data-percentage="0.25">25%</button>
+                                    </div>
+                                    <div class="mt-2">
+                                        <div class="input-group">
+                                            <input type="number" class="form-control" id="customTipPercentage" placeholder="Custom %" step="0.01" min="0" max="1">
+                                            <button class="btn btn-outline-secondary" type="button" id="addCustomTip">Add</button>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Payment Types -->
+                            <div class="form-section">
+                                <h4>Payment Types</h4>
+                                <div id="paymentTypes"></div>
+                                <button type="button" class="btn btn-outline-primary" id="addPaymentType">
+                                    <i class="bi bi-plus"></i> Add Payment Type
+                                </button>
+                            </div>
+
+                            <!-- Communication Methods -->
+                            <div class="form-section">
+                                <div class="accordion" id="communicationMethodsAccordion">
+                                    <div class="accordion-item">
+                                        <h2 class="accordion-header">
+                                            <button class="accordion-button" type="button" data-bs-toggle="collapse" data-bs-target="#communicationMethodsCollapse">
+                                                Communication Methods
+                                            </button>
+                                        </h2>
+                                        <div id="communicationMethodsCollapse" class="accordion-collapse collapse show" data-bs-parent="#communicationMethodsAccordion">
+                                            <div class="accordion-body">
+                                                <div id="communicationMethods"></div>
+                                                <button type="button" class="btn btn-outline-primary" id="addCommunicationMethod">
+                                                    <i class="bi bi-plus"></i> Add Communication Method
+                                                </button>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Recurring Payments -->
+                            <div class="form-section">
+                                <h4>Recurring Payments</h4>
+                                <div class="form-check mb-3">
+                                    <input class="form-check-input" type="checkbox" id="isRecurring">
+                                    <label class="form-check-label" for="isRecurring">Enable Recurring Payments</label>
+                                </div>
+                                <div id="recurringConfiguration" style="display: none;">
+                                    <div class="row">
+                                        <div class="col-md-6">
+                                            <div class="form-floating mb-3">
+                                                <input type="text" class="form-control" id="recurringLabel" placeholder="Recurring Label">
+                                                <label for="recurringLabel">Recurring Label</label>
+                                            </div>
+                                        </div>
+                                        <div class="col-md-6">
+                                            <div class="form-floating mb-3">
+                                                <input type="url" class="form-control" id="recurringManagementUrl" placeholder="Management URL">
+                                                <label for="recurringManagementUrl">Management URL</label>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="form-floating mb-3">
+                                        <textarea class="form-control" id="recurringDescription" placeholder="Recurring Description" style="height: 80px"></textarea>
+                                        <label for="recurringDescription">Description</label>
+                                    </div>
+                                    <div class="row">
+                                        <div class="col-md-6">
+                                            <div class="form-floating mb-3">
+                                                <select class="form-select" id="recurringIntervalUnit">
+                                                    <option value="weekOfYear">Weekly</option>
+                                                    <option value="month" selected>Monthly</option>
+                                                    <option value="year">Yearly</option>
+                                                </select>
+                                                <label for="recurringIntervalUnit">Interval Unit</label>
+                                            </div>
+                                        </div>
+                                        <div class="col-md-6">
+                                            <div class="form-floating mb-3">
+                                                <input type="number" class="form-control" id="recurringIntervalCount" min="1" max="365" value="1" placeholder="Interval Count">
+                                                <label for="recurringIntervalCount">Interval Count</label>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Calculation Display -->
+                        <div class="calculation-display mb-4">
+                            <h5>Amount Calculation</h5>
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <div><strong>Items Subtotal:</strong> $<span id="calcItemsSubtotal">0.00</span></div>
+                                    <div><strong>Payment Fee:</strong> $<span id="calcPaymentFee">0.00</span></div>
+                                    <div><strong>Tax:</strong> $<span id="calcTax">0.00</span></div>
+                                    <div><strong>Surcharge:</strong> $<span id="calcSurcharge">0.00</span></div>
+                                </div>
+                                <div class="col-md-6">
+                                    <div class="h5"><strong>Total Amount:</strong> $<span id="calcTotal">0.00</span></div>
+                                    <div id="calcValidation" class="text-danger" style="display: none;">
+                                        <i class="bi bi-exclamation-triangle"></i> Amount validation error
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Submit Buttons -->
+                        <div class="d-flex gap-2 flex-wrap">
+                            <button type="button" class="btn btn-primary btn-lg" id="createPaymentLink">
+                                <span class="loading-spinner spinner-border spinner-border-sm me-2" role="status"></span>
+                                <i class="bi bi-link-45deg"></i> Create Payment Link
+                            </button>
+                            <button type="button" class="btn btn-outline-secondary" id="previewPaymentLink">
+                                <i class="bi bi-eye"></i> Preview
+                            </button>
+                            <button type="button" class="btn btn-outline-info" id="saveAsTemplate">
+                                <i class="bi bi-bookmark-plus"></i> Save as Template
+                            </button>
+                            <button type="button" class="btn btn-warning" id="loadTestDefaultsCreate">
+                                <i class="bi bi-box-arrow-in-down"></i> Load Test Defaults
+                            </button>
+                        </div>
+                    </form>
+                </div>
+
+                <!-- Manage Links Tab -->
+                <div id="manage" class="tab-content">
+                    <h2><i class="bi bi-list-ul"></i> Manage Payment Links</h2>
+                    
+                    <!-- Basic Filters Row -->
+                    <div class="row mb-3">
+                        <div class="col-md-8">
+                            <div class="input-group">
+                                <input type="text" class="form-control" id="searchQuery" placeholder="Search by invoice #, email, or phone number">
+                                <button class="btn btn-outline-secondary" type="button" id="searchButton">
+                                    <i class="bi bi-search"></i>
+                                </button>
+                                <button class="btn btn-outline-secondary" type="button" id="clearSearch">
+                                    <i class="bi bi-x"></i>
+                                </button>
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="d-flex justify-content-end gap-2">
+                                <button class="btn btn-outline-secondary btn-sm" type="button" data-bs-toggle="collapse" data-bs-target="#advancedFilters" aria-expanded="false">
+                                    <i class="bi bi-funnel"></i> Advanced Filters
+                                </button>
+                                <button class="btn btn-primary btn-sm" id="refreshLinks">
+                                    <i class="bi bi-arrow-clockwise"></i> Refresh
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Advanced Filters (Collapsible) -->
+                    <div class="collapse mb-3" id="advancedFilters">
+                        <div class="card card-body">
+                            <div class="row g-3">
+                                <!-- Status Filters -->
+                                <div class="col-md-6">
+                                    <label class="form-label">Status Filters:</label>
+                                    <div class="d-flex gap-3">
+                                        <div class="form-check">
+                                            <input class="form-check-input" type="checkbox" id="filterOpen" checked>
+                                            <label class="form-check-label" for="filterOpen">Open</label>
+                                        </div>
+                                        <div class="form-check">
+                                            <input class="form-check-input" type="checkbox" id="filterPaid" checked>
+                                            <label class="form-check-label" for="filterPaid">Paid</label>
+                                        </div>
+                                        <div class="form-check">
+                                            <input class="form-check-input" type="checkbox" id="filterCancelled" checked>
+                                            <label class="form-check-label" for="filterCancelled">Cancelled</label>
+                                        </div>
+                                    </div>
+                                </div>
+                                
+                                <!-- Date Range -->
+                                <div class="col-md-6">
+                                    <label class="form-label">Date Range:</label>
+                                    <div class="row g-2">
+                                        <div class="col-6">
+                                            <input type="datetime-local" class="form-control form-control-sm" id="startDate" title="Start Date">
+                                        </div>
+                                        <div class="col-6">
+                                            <input type="datetime-local" class="form-control form-control-sm" id="endDate" title="End Date">
+                                        </div>
+                                    </div>
+                                    <div class="mt-1">
+                                        <button class="btn btn-outline-secondary btn-sm" id="clearDates">
+                                            <i class="bi bi-x"></i> Clear Dates
+                                        </button>
+                                        <button class="btn btn-outline-secondary btn-sm" id="setToday">
+                                            <i class="bi bi-calendar-day"></i> Today
+                                        </button>
+                                        <button class="btn btn-outline-secondary btn-sm" id="setThisWeek">
+                                            <i class="bi bi-calendar-week"></i> This Week
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Pagination Controls Top -->
+                    <div id="paginationTop" class="d-flex justify-content-between align-items-center mb-3" style="display: none;">
+                        <div class="d-flex align-items-center gap-2">
+                            <span class="text-muted">Show:</span>
+                            <select class="form-select form-select-sm" id="pageSize" style="width: auto;">
+                                <option value="10">10</option>
+                                <option value="25" selected>25</option>
+                                <option value="50">50</option>
+                                <option value="100">100</option>
+                            </select>
+                            <span class="text-muted">items per page</span>
+                        </div>
+                        <div id="pageInfo" class="text-muted">
+                            <!-- Page info will be inserted here -->
+                        </div>
+                    </div>
+
+                    <div id="paymentLinksContainer">
+                        <!-- Payment links will be loaded here -->
+                        <div class="text-center py-4">
+                            <div class="loading-spinner spinner-border" role="status">
+                                <span class="visually-hidden">Loading...</span>
+                            </div>
+                            <p class="mt-2">Loading payment links...</p>
+                        </div>
+                    </div>
+
+                    <!-- Pagination Controls Bottom -->
+                    <div id="paginationBottom" class="d-flex justify-content-center mt-3" style="display: none;">
+                        <nav aria-label="Payment links pagination">
+                            <ul class="pagination pagination-sm mb-0">
+                                <li class="page-item" id="firstPageItem">
+                                    <button class="page-link" id="firstPageBtn">First</button>
+                                </li>
+                                <li class="page-item" id="prevPageItem">
+                                    <button class="page-link" id="prevPageBtn">Previous</button>
+                                </li>
+                                <li class="page-item active" id="currentPageItem">
+                                    <span class="page-link" id="currentPageSpan">1</span>
+                                </li>
+                                <li class="page-item" id="nextPageItem">
+                                    <button class="page-link" id="nextPageBtn">Next</button>
+                                </li>
+                                <li class="page-item" id="lastPageItem">
+                                    <button class="page-link" id="lastPageBtn">Last</button>
+                                </li>
+                            </ul>
+                        </nav>
+                    </div>
+                </div>
+
+                <!-- Templates Tab -->
+                <div id="templates" class="tab-content">
+                    <h2><i class="bi bi-bookmark"></i> Templates</h2>
+                    
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="card">
+                                <div class="card-header">
+                                    <h5>Saved Templates</h5>
+                                </div>
+                                <div class="card-body">
+                                    <div id="templatesList">
+                                        <!-- Templates will be loaded here -->
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="card">
+                                <div class="card-header">
+                                    <h5>Template Management</h5>
+                                </div>
+                                <div class="card-body">
+                                    <button class="btn btn-outline-primary mb-2 w-100" id="exportTemplates">
+                                        <i class="bi bi-download"></i> Export All Templates
+                                    </button>
+                                    <div class="mb-3">
+                                        <label for="importTemplatesFile" class="form-label">Import Templates</label>
+                                        <input class="form-control" type="file" id="importTemplatesFile" accept=".json">
+                                        <button class="btn btn-outline-success mt-2 w-100" id="importTemplates">
+                                            <i class="bi bi-upload"></i> Import Templates
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Help Tab -->
+                <div id="help" class="tab-content">
+                    <h2><i class="bi bi-question-circle"></i> Help & Documentation</h2>
+                    
+                    <div class="row">
+                        <div class="col-lg-8">
+                            <div class="card">
+                                <div class="card-header">
+                                    <h5>Quick Start Guide</h5>
+                                </div>
+                                <div class="card-body">
+                                    <ol>
+                                        <li><strong>Configure Settings:</strong> Enter your Merchant ID and API Key in the Settings tab</li>
+                                        <li><strong>Test Connection:</strong> Click "Test Connection" to verify your credentials</li>
+                                        <li><strong>Create Payment Link:</strong> Use the Create Link tab to set up your payment</li>
+                                        <li><strong>Manage Links:</strong> View and manage your created links in the Manage Links tab</li>
+                                    </ol>
+                                    
+                                    <h6>Required Fields</h6>
+                                    <ul>
+                                        <li>Merchant ID and API Key (Settings)</li>
+                                        <li>Total Amount and Invoice Number (Transaction Details)</li>
+                                        <li>Merchant Name (Display Properties)</li>
+                                        <li>At least one Payment Type</li>
+                                    </ul>
+                                    
+                                    <h6>Payment Types</h6>
+                                    <ul>
+                                        <li><strong>CreditDebit:</strong> Credit and debit card payments</li>
+                                        <li><strong>ACH:</strong> Bank account payments</li>
+                                        <li><strong>Gift:</strong> Gift card payments</li>
+                                    </ul>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-lg-4">
+                            <div class="card">
+                                <div class="card-header">
+                                    <h5>API Information</h5>
+                                </div>
+                                <div class="card-body">
+                                    <h6>Environments:</h6>
+                                    <p><strong>Certification:</strong><br>
+                                    https://paylink-cert.dcap.com/api/v1/</p>
+                                    
+                                    <p><strong>Production:</strong><br>
+                                    https://paylink.dcap.com/api/v1/</p>
+                                    
+                                    <h6>Authentication:</h6>
+                                    <p>Uses Basic Authentication with your Merchant ID as username and API Key as password.</p>
+                                    
+                                    <h6>Support:</h6>
+                                    <p>For technical support, contact Datacap support team.</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Preview Request Modal -->
+    <div class="modal fade" id="previewModal" tabindex="-1" aria-labelledby="previewModalLabel" aria-hidden="true">
+        <div class="modal-dialog modal-lg">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="previewModalLabel">
+                        <i class="bi bi-eye"></i> Preview Payment Request Body
+                    </h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="mb-3">
+                        <div class="d-flex justify-content-between align-items-center mb-2">
+                            <h6>Request JSON:</h6>
+                            <button class="btn btn-outline-primary btn-sm" id="copyPreviewJson">
+                                <i class="bi bi-clipboard"></i> Copy JSON
+                            </button>
+                        </div>
+                        <pre id="previewJsonContent" style="background-color: #f8f9fa; padding: 1rem; border-radius: 0.375rem; max-height: 400px; overflow-y: auto; font-size: 0.875rem;"></pre>
+                    </div>
+                    <div class="alert alert-info alert-custom alert-info-custom">
+                        <i class="bi bi-info-circle"></i> This is the JSON that will be sent to the PayLink API when you create the payment link.
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                    <button type="button" class="btn btn-primary" id="createFromPreview">
+                        <i class="bi bi-link-45deg"></i> Create Payment Link
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Bootstrap JavaScript -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    
+    <script>
+        // PayLink Management Tool JavaScript
+        class PayLinkManager {
+            constructor() {
+                this.apiUrls = {
+                    cert: 'https://paylink-cert.dcap.com/api/v1/',
+                    prod: 'https://paylink.dcap.com/api/v1/'
+                };
+                this.currentEnvironment = 'cert';
+                this.merchantId = '';
+                this.apiKey = '';
+                this.paymentLinks = [];
+                this.templates = [];
+                this.lineItemCount = 0;
+                this.paymentTypeCount = 0;
+                this.communicationMethodCount = 0;
+                
+                // Server-side pagination properties
+                this.currentPage = 1;          // Display page (1-based)
+                this.serverPageNumber = 0;     // API page number (0-based)
+                this.itemsPerPage = 25;        // Page size
+                this.totalPages = 1;           // Total pages
+                this.totalItems = 0;           // Total items from server
+                
+                // Filter properties
+                this.invoiceNumbers = '';      // Comma-separated invoice numbers
+                this.startDate = null;         // ISO date string
+                this.endDate = null;           // ISO date string
+                this.searchTimeout = null;     // For debounced search
+                
+                // Edit mode properties
+                this.isEditMode = false;       // Whether we're editing an existing link
+                this.editingRequestId = null;  // The requestId of the link being edited
+                
+                this.init();
+            }
+
+            init() {
+                this.loadSettings();
+                this.bindEvents();
+                this.initializeForms();
+                this.loadTemplates();
+                this.updateEnvironmentIndicator();
+                this.initializeTabs(); // Ensure correct tab visibility on startup
+            }
+
+            initializeTabs() {
+                // Ensure only the settings tab is visible on startup
+                document.querySelectorAll('.tab-content').forEach(tab => {
+                    if (tab.id === 'settings') {
+                        tab.classList.add('active');
+                        tab.style.display = 'block';
+                    } else {
+                        tab.classList.remove('active');
+                        tab.style.display = 'none';
+                    }
+                });
+
+                // Ensure settings nav link is active
+                document.querySelectorAll('#mainNav .nav-link').forEach(link => {
+                    if (link.getAttribute('data-tab') === 'settings') {
+                        link.classList.add('active');
+                    } else {
+                        link.classList.remove('active');
+                    }
+                });
+            }
+
+            bindEvents() {
+                // Navigation
+                document.querySelectorAll('#mainNav .nav-link').forEach(link => {
+                    link.addEventListener('click', (e) => {
+                        e.preventDefault();
+                        this.switchTab(link.getAttribute('data-tab'));
+                    });
+                });
+
+                // Settings
+                document.getElementById('environment').addEventListener('change', (e) => {
+                    this.currentEnvironment = e.target.value;
+                    this.updateEnvironmentIndicator();
+                });
+
+                document.getElementById('testConnection').addEventListener('click', () => {
+                    this.testConnection();
+                });
+
+                document.getElementById('saveSettings').addEventListener('click', () => {
+                    this.saveSettings();
+                });
+
+                // Create Payment Link
+                document.getElementById('generateInvoice').addEventListener('click', () => {
+                    document.getElementById('invoiceNo').value = this.generateInvoiceNumber();
+                });
+
+                document.getElementById('includeTip').addEventListener('change', (e) => {
+                    document.getElementById('tipConfiguration').style.display = e.target.checked ? 'block' : 'none';
+                });
+
+                document.getElementById('isRecurring').addEventListener('change', (e) => {
+                    document.getElementById('recurringConfiguration').style.display = e.target.checked ? 'block' : 'none';
+                });
+
+                document.getElementById('addLineItem').addEventListener('click', () => {
+                    this.addLineItem();
+                });
+
+                document.getElementById('addPaymentType').addEventListener('click', () => {
+                    this.addPaymentType();
+                });
+
+                document.getElementById('addCommunicationMethod').addEventListener('click', () => {
+                    this.addCommunicationMethod();
+                });
+
+                document.getElementById('createPaymentLink').addEventListener('click', () => {
+                    this.createPaymentLink();
+                });
+
+                document.getElementById('previewPaymentLink').addEventListener('click', () => {
+                    this.previewPaymentLink();
+                });
+
+                document.getElementById('copyPreviewJson').addEventListener('click', () => {
+                    this.copyPreviewJson();
+                });
+
+                document.getElementById('createFromPreview').addEventListener('click', () => {
+                    this.createPaymentLink();
+                    const modal = bootstrap.Modal.getInstance(document.getElementById('previewModal'));
+                    modal.hide();
+                });
+
+                // Amount calculation triggers
+                ['amount', 'paymentFeeAmount', 'taxAmount', 'surchargeAmount'].forEach(id => {
+                    document.getElementById(id).addEventListener('input', () => {
+                        this.updateCalculations();
+                    });
+                });
+
+                // Tip percentages
+                document.querySelectorAll('.tip-percentage-btn').forEach(btn => {
+                    btn.addEventListener('click', () => {
+                        btn.classList.toggle('btn-outline-primary');
+                        btn.classList.toggle('btn-primary');
+                    });
+                });
+
+                document.getElementById('addCustomTip').addEventListener('click', () => {
+                    this.addCustomTipPercentage();
+                });
+
+                // Management
+                document.getElementById('refreshLinks').addEventListener('click', () => {
+                    this.loadPaymentLinks();
+                });
+
+                // Pagination
+                document.getElementById('pageSize').addEventListener('change', (e) => {
+                    this.setItemsPerPage(e.target.value);
+                });
+
+                document.getElementById('firstPageBtn').addEventListener('click', () => {
+                    this.goToFirstPage();
+                });
+
+                document.getElementById('prevPageBtn').addEventListener('click', () => {
+                    this.goToPreviousPage();
+                });
+
+                document.getElementById('nextPageBtn').addEventListener('click', () => {
+                    this.goToNextPage();
+                });
+
+                document.getElementById('lastPageBtn').addEventListener('click', () => {
+                    this.goToLastPage();
+                });
+
+                // Search functionality - only search on Enter or button click (not on every keystroke)
+                document.getElementById('searchQuery').addEventListener('keypress', (e) => {
+                    if (e.key === 'Enter') {
+                        this.loadPaymentLinks();
+                    }
+                });
+
+                document.getElementById('searchButton').addEventListener('click', () => {
+                    this.loadPaymentLinks();
+                });
+
+                document.getElementById('clearSearch').addEventListener('click', () => {
+                    document.getElementById('searchQuery').value = '';
+                    this.loadPaymentLinks();
+                });
+
+                // Date filter buttons
+                document.getElementById('clearDates').addEventListener('click', () => {
+                    this.clearDateFilters();
+                });
+
+                document.getElementById('setToday').addEventListener('click', () => {
+                    this.setTodayFilter();
+                });
+
+                document.getElementById('setThisWeek').addEventListener('click', () => {
+                    this.setThisWeekFilter();
+                });
+
+                // Date inputs
+                document.getElementById('startDate').addEventListener('change', () => {
+                    this.loadPaymentLinks();
+                });
+
+                document.getElementById('endDate').addEventListener('change', () => {
+                    this.loadPaymentLinks();
+                });
+
+                // Filter checkboxes
+                document.getElementById('filterOpen').addEventListener('change', () => {
+                    this.loadPaymentLinks();
+                });
+
+                document.getElementById('filterPaid').addEventListener('change', () => {
+                    this.loadPaymentLinks();
+                });
+
+                document.getElementById('filterCancelled').addEventListener('change', () => {
+                    this.loadPaymentLinks();
+                });
+
+                // Templates
+                document.getElementById('saveAsTemplate').addEventListener('click', () => {
+                    this.saveAsTemplate();
+                });
+
+                document.getElementById('exportTemplates').addEventListener('click', () => {
+                    this.exportTemplates();
+                });
+
+                document.getElementById('importTemplates').addEventListener('click', () => {
+                    this.importTemplates();
+                });
+
+                // Load Test Defaults buttons
+                document.getElementById('loadTestDefaults').addEventListener('click', () => {
+                    this.loadTestDefaults();
+                });
+
+                document.getElementById('loadTestDefaultsCreate').addEventListener('click', () => {
+                    this.loadTestDefaults();
+                });
+
+                // Color picker and hex input sync
+                document.querySelectorAll('.color-picker').forEach(picker => {
+                    picker.addEventListener('input', (e) => {
+                        const hexInput = e.target.nextElementSibling;
+                        if (hexInput && hexInput.classList.contains('hex-input')) {
+                            hexInput.value = e.target.value.toUpperCase();
+                        }
+                    });
+                });
+
+                document.querySelectorAll('.hex-input').forEach(input => {
+                    input.addEventListener('input', (e) => {
+                        let value = e.target.value;
+                        if (!value.startsWith('#')) {
+                            value = '#' + value;
+                        }
+                        if (/^#[0-9A-Fa-f]{6}$/.test(value)) {
+                            const targetId = e.target.getAttribute('data-color-target');
+                            const colorPicker = document.getElementById(targetId);
+                            if (colorPicker) {
+                                colorPicker.value = value;
+                            }
+                        }
+                    });
+                });
+
+                // Fee input listeners for dynamic total calculation
+                ['paymentFeeAmount', 'taxAmount', 'surchargeAmount'].forEach(id => {
+                    document.getElementById(id).addEventListener('input', () => {
+                        this.updateCalculations();
+                    });
+                });
+            }
+
+            switchTab(tabId) {
+                // Hide all tabs
+                document.querySelectorAll('.tab-content').forEach(tab => {
+                    tab.classList.remove('active');
+                    tab.style.display = 'none';
+                });
+
+                // Show selected tab
+                const selectedTab = document.getElementById(tabId);
+                if (selectedTab) {
+                    selectedTab.classList.add('active');
+                    selectedTab.style.display = 'block';
+                }
+
+                // Update navigation
+                document.querySelectorAll('#mainNav .nav-link').forEach(link => {
+                    link.classList.remove('active');
+                });
+                document.querySelector(`[data-tab="${tabId}"]`).classList.add('active');
+
+                // Load data for specific tabs
+                if (tabId === 'manage') {
+                    // Set default date range to "This Week" if no dates are currently set
+                    const startDate = document.getElementById('startDate');
+                    const endDate = document.getElementById('endDate');
+                    
+                    if (!startDate.value && !endDate.value) {
+                        this.setThisWeekFilterSilent(); // Set dates without triggering a reload
+                    }
+                    
+                    this.loadPaymentLinks();
+                }
+            }
+
+            updateEnvironmentIndicator() {
+                const indicator = document.getElementById('environmentIndicator');
+                const currentApiUrl = document.getElementById('currentApiUrl');
+                const currentEnv = document.getElementById('currentEnvironment');
+                
+                if (this.currentEnvironment === 'prod') {
+                    indicator.textContent = 'PROD';
+                    indicator.className = 'environment-indicator environment-prod';
+                    currentEnv.textContent = 'Production';
+                    currentApiUrl.textContent = this.apiUrls.prod;
+                } else {
+                    indicator.textContent = 'CERT';
+                    indicator.className = 'environment-indicator environment-cert';
+                    currentEnv.textContent = 'Certification';
+                    currentApiUrl.textContent = this.apiUrls.cert;
+                }
+            }
+
+            loadSettings() {
+                const settings = localStorage.getItem('paylink_settings');
+                if (settings) {
+                    try {
+                        const parsed = JSON.parse(settings);
+                        this.currentEnvironment = parsed.environment || 'cert';
+                        this.merchantId = parsed.merchantId || '';
+                        this.apiKey = parsed.apiKey || '';
+
+                        document.getElementById('environment').value = this.currentEnvironment;
+                        document.getElementById('merchantId').value = this.merchantId;
+                        document.getElementById('apiKey').value = this.apiKey;
+                        document.getElementById('currentMerchantId').textContent = this.merchantId || 'Not set';
+
+                        // Load Twilio credentials
+                        if (parsed.twilioAccountSid) document.getElementById('twilioAccountSid').value = parsed.twilioAccountSid;
+                        if (parsed.twilioApiKey) document.getElementById('twilioApiKey').value = parsed.twilioApiKey;
+                        if (parsed.twilioApiSecret) document.getElementById('twilioApiSecret').value = parsed.twilioApiSecret;
+                        if (parsed.twilioFromPhoneNumber) document.getElementById('twilioFromPhoneNumber').value = parsed.twilioFromPhoneNumber;
+                    } catch (e) {
+                        console.error('Error loading settings:', e);
+                    }
+                }
+            }
+
+            saveSettings() {
+                this.merchantId = document.getElementById('merchantId').value;
+                this.apiKey = document.getElementById('apiKey').value;
+                this.currentEnvironment = document.getElementById('environment').value;
+
+                if (document.getElementById('saveCredentials').checked) {
+                    const settings = {
+                        environment: this.currentEnvironment,
+                        merchantId: this.merchantId,
+                        apiKey: this.apiKey,
+                        twilioAccountSid: document.getElementById('twilioAccountSid').value,
+                        twilioApiKey: document.getElementById('twilioApiKey').value,
+                        twilioApiSecret: document.getElementById('twilioApiSecret').value,
+                        twilioFromPhoneNumber: document.getElementById('twilioFromPhoneNumber').value
+                    };
+                    localStorage.setItem('paylink_settings', JSON.stringify(settings));
+                }
+
+                document.getElementById('currentMerchantId').textContent = this.merchantId || 'Not set';
+                this.updateEnvironmentIndicator();
+                this.showAlert('Settings saved successfully!', 'success');
+            }
+
+            async testConnection() {
+                if (!this.merchantId || !this.apiKey) {
+                    this.showConnectionStatus('Please enter Merchant ID and API Key first', 'danger');
+                    return;
+                }
+
+                const testBtn = document.getElementById('testConnection');
+                this.setLoading(testBtn, true);
+
+                try {
+                    const response = await this.makeApiCall('GET', 'paymentrequest/merchant?includeOpen=true&includeCancelled=false&includePaid=false');
+                    
+                    if (response.ok) {
+                        this.showConnectionStatus('Connection successful!', 'success');
+                    } else {
+                        this.showConnectionStatus(`Connection failed: ${response.status} ${response.statusText}`, 'danger');
+                    }
+                } catch (error) {
+                    this.showConnectionStatus(`Connection error: ${error.message}`, 'danger');
+                } finally {
+                    this.setLoading(testBtn, false);
+                }
+            }
+
+            showConnectionStatus(message, type) {
+                const status = document.getElementById('connectionStatus');
+                status.className = `alert alert-${type} alert-custom alert-${type}-custom`;
+                const icon = type === 'success' ? 'check-circle' : type === 'danger' ? 'x-circle' : 'info-circle';
+                status.innerHTML = `<i class="bi bi-${icon}"></i> ${message}`;
+            }
+
+            initializeForms() {
+                // Only add initial items if form is empty (not when loading test defaults)
+                if (document.querySelectorAll('#paymentTypes .item-row').length === 0) {
+                    this.addPaymentType();
+                }
+                
+                if (document.querySelectorAll('#lineItems .item-row').length === 0) {
+                    this.addLineItem();
+                }
+
+                this.updateCalculations();
+            }
+
+            addLineItem() {
+                this.lineItemCount++;
+                const itemHtml = `
+                    <div class="item-row" id="lineItem_${this.lineItemCount}">
+                        <div class="row">
+                            <div class="col-md-3">
+                                <div class="form-floating mb-2">
+                                    <input type="number" class="form-control item-amount" step="0.01" min="0" placeholder="Amount">
+                                    <label>Amount</label>
+                                </div>
+                            </div>
+                            <div class="col-md-3">
+                                <div class="form-floating mb-2">
+                                    <input type="text" class="form-control item-description" placeholder="Description">
+                                    <label>Description</label>
+                                </div>
+                            </div>
+                            <div class="col-md-2">
+                                <div class="form-floating mb-2">
+                                    <input type="number" class="form-control item-quantity" min="1" value="1" placeholder="Quantity">
+                                    <label>Quantity</label>
+                                </div>
+                            </div>
+                            <div class="col-md-2">
+                                <div class="form-floating mb-2">
+                                    <input type="text" class="form-control item-product-code" placeholder="Product Code">
+                                    <label>Product Code</label>
+                                </div>
+                            </div>
+                            <div class="col-md-1">
+                                <button type="button" class="btn btn-danger btn-sm" onclick="payLinkManager.removeLineItem(${this.lineItemCount})">
+                                    <i class="bi bi-trash"></i>
+                                </button>
+                            </div>
+                        </div>
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="form-floating mb-2">
+                                    <select class="form-select item-unit-measure">
+                                        <option value="">Select Unit</option>
+                                        <option value="Box">Box</option>
+                                        <option value="Case">Case</option>
+                                        <option value="Foot">Foot</option>
+                                        <option value="Gram">Gram</option>
+                                        <option value="Kilogram">Kilogram</option>
+                                        <option value="Liter">Liter</option>
+                                        <option value="Meter">Meter</option>
+                                        <option value="Ounce">Ounce</option>
+                                        <option value="Pound">Pound</option>
+                                        <option value="Yard">Yard</option>
+                                    </select>
+                                    <label>Unit of Measure</label>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="form-floating mb-2">
+                                    <input type="text" class="form-control item-commodity-code" placeholder="Commodity Code">
+                                    <label>Commodity Code</label>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                `;
+
+                document.getElementById('lineItems').insertAdjacentHTML('beforeend', itemHtml);
+
+                // Add event listeners for calculation updates
+                const newItem = document.getElementById(`lineItem_${this.lineItemCount}`);
+                newItem.querySelectorAll('.item-amount, .item-quantity').forEach(input => {
+                    input.addEventListener('input', () => this.updateCalculations());
+                });
+            }
+
+            removeLineItem(itemId) {
+                document.getElementById(`lineItem_${itemId}`).remove();
+                this.updateCalculations();
+            }
+
+            addPaymentType() {
+                this.paymentTypeCount++;
+                const typeHtml = `
+                    <div class="item-row" id="paymentType_${this.paymentTypeCount}">
+                        <div class="row">
+                            <div class="col-md-4">
+                                <div class="form-floating mb-2">
+                                    <input type="text" class="form-control payment-merchant-id" placeholder="Merchant ID">
+                                    <label>Merchant ID</label>
+                                </div>
+                            </div>
+                            <div class="col-md-3">
+                                <div class="form-floating mb-2">
+                                    <select class="form-select payment-type">
+                                        <option value="CreditDebit">Credit/Debit</option>
+                                        <option value="ACH">ACH</option>
+                                        <option value="Gift">Gift</option>
+                                    </select>
+                                    <label>Payment Type</label>
+                                </div>
+                            </div>
+                            <div class="col-md-2">
+                                <div class="form-floating mb-2">
+                                    <input type="text" class="form-control apple-pay-mid" placeholder="Apple Pay MID">
+                                    <label>Apple Pay MID</label>
+                                </div>
+                            </div>
+                            <div class="col-md-2">
+                                <div class="form-floating mb-2">
+                                    <input type="text" class="form-control google-pay-business-id" placeholder="Google Pay Business ID">
+                                    <label>Google Pay ID</label>
+                                </div>
+                            </div>
+                            <div class="col-md-1">
+                                <button type="button" class="btn btn-danger btn-sm" onclick="payLinkManager.removePaymentType(${this.paymentTypeCount})">
+                                    <i class="bi bi-trash"></i>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                `;
+
+                document.getElementById('paymentTypes').insertAdjacentHTML('beforeend', typeHtml);
+            }
+
+            removePaymentType(typeId) {
+                document.getElementById(`paymentType_${typeId}`).remove();
+            }
+
+            addCommunicationMethod() {
+                this.communicationMethodCount++;
+                const methodHtml = `
+                    <div class="item-row" id="communicationMethod_${this.communicationMethodCount}">
+                        <div class="row">
+                            <div class="col-md-4">
+                                <div class="form-floating mb-2">
+                                    <select class="form-select communication-type">
+                                        <option value="Email">Email</option>
+                                        <option value="Sms">SMS</option>
+                                    </select>
+                                    <label>Communication Type</label>
+                                </div>
+                            </div>
+                            <div class="col-md-7">
+                                <div class="form-floating mb-2">
+                                    <input type="text" class="form-control delivery-address" placeholder="Email or Phone Number">
+                                    <label>Email or Phone Number</label>
+                                </div>
+                            </div>
+                            <div class="col-md-1">
+                                <button type="button" class="btn btn-danger btn-sm" onclick="payLinkManager.removeCommunicationMethod(${this.communicationMethodCount})">
+                                    <i class="bi bi-trash"></i>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                `;
+
+                document.getElementById('communicationMethods').insertAdjacentHTML('beforeend', methodHtml);
+            }
+
+            removeCommunicationMethod(methodId) {
+                document.getElementById(`communicationMethod_${methodId}`).remove();
+            }
+
+            updateCalculations() {
+                let itemsSubtotal = 0;
+                
+                // Calculate items subtotal (only from line items, not payment types)
+                document.querySelectorAll('#lineItems .item-row').forEach(item => {
+                    const amount = parseFloat(item.querySelector('.item-amount')?.value || 0);
+                    const quantity = parseInt(item.querySelector('.item-quantity')?.value || 1);
+                    itemsSubtotal += amount * quantity;
+                });
+
+                const paymentFee = parseFloat(document.getElementById('paymentFeeAmount').value || 0);
+                const tax = parseFloat(document.getElementById('taxAmount').value || 0);
+                const surcharge = parseFloat(document.getElementById('surchargeAmount').value || 0);
+                const total = itemsSubtotal + paymentFee + tax + surcharge;
+
+                // Update line items subtotal display
+                const lineItemsSubtotalEl = document.getElementById('lineItemsSubtotal');
+                if (lineItemsSubtotalEl) lineItemsSubtotalEl.textContent = itemsSubtotal.toFixed(2);
+
+                // Update bottom calculation display
+                document.getElementById('calcItemsSubtotal').textContent = itemsSubtotal.toFixed(2);
+                document.getElementById('calcPaymentFee').textContent = paymentFee.toFixed(2);
+                document.getElementById('calcTax').textContent = tax.toFixed(2);
+                document.getElementById('calcSurcharge').textContent = surcharge.toFixed(2);
+                document.getElementById('calcTotal').textContent = total.toFixed(2);
+
+                // Auto-update the total amount field
+                document.getElementById('amount').value = total.toFixed(2);
+
+                // Hide validation since we're auto-calculating
+                const validation = document.getElementById('calcValidation');
+                if (validation) validation.style.display = 'none';
+            }
+
+            generateInvoiceNumber() {
+                // Generate numeric-only invoice number (API requires 1-50 digits, numbers only)
+                const timestamp = Date.now().toString().slice(-10);
+                const random = Math.floor(Math.random() * 10000).toString().padStart(4, '0');
+                return `${timestamp}${random}`;
+            }
+
+            addCustomTipPercentage() {
+                const customValue = parseFloat(document.getElementById('customTipPercentage').value);
+                if (customValue && customValue > 0 && customValue <= 1) {
+                    const percentage = (customValue * 100).toFixed(0);
+                    const btn = document.createElement('button');
+                    btn.type = 'button';
+                    btn.className = 'btn btn-primary tip-percentage-btn';
+                    btn.setAttribute('data-percentage', customValue);
+                    btn.textContent = `${percentage}%`;
+                    btn.addEventListener('click', () => {
+                        btn.classList.toggle('btn-outline-primary');
+                        btn.classList.toggle('btn-primary');
+                    });
+                    document.getElementById('tipPercentages').appendChild(btn);
+                    document.getElementById('customTipPercentage').value = '';
+                }
+            }
+
+            async createPaymentLink() {
+                if (!this.validateForm()) {
+                    return;
+                }
+
+                const createBtn = document.getElementById('createPaymentLink');
+                this.setLoading(createBtn, true);
+
+                try {
+                    const paymentRequestData = this.buildPaymentRequestData();
+                    
+                    let response;
+                    let successMessage;
+                    
+                    if (this.isEditMode && this.editingRequestId) {
+                        // Update existing payment link using PUT
+                        response = await this.makeApiCall('PUT', `paymentrequest/${this.editingRequestId}?overrideMerchantId=${this.merchantId}`, paymentRequestData);
+                        successMessage = 'Payment link updated successfully!';
+                    } else {
+                        // Create new payment link using POST
+                        response = await this.makeApiCall('POST', `paymentrequest?overrideMerchantId=${this.merchantId}`, paymentRequestData);
+                        successMessage = 'Payment link created successfully!';
+                    }
+                    
+                    if (response.ok) {
+                        const result = await response.json();
+                        this.showPaymentLinkResult(result);
+                        this.loadPaymentLinks(); // Refresh the management list
+                        
+                        // Reset edit mode after successful update
+                        if (this.isEditMode) {
+                            this.resetEditMode();
+                            // Ask if user wants to resend the communication
+                            if (confirm('Payment link updated successfully!\n\nNote: Updates do NOT automatically resend the link.\n\nWould you like to resend the payment link now?')) {
+                                await this.sendCommunication(result.requestId);
+                            } else {
+                                this.showAlert('Payment link updated successfully! Remember to resend if needed.', 'success');
+                            }
+                        } else {
+                            this.showAlert(successMessage, 'success');
+                        }
+                    } else {
+                        const error = await response.text();
+                        const action = this.isEditMode ? 'updating' : 'creating';
+                        this.showAlert(`Error ${action} payment link: ${error}`, 'danger');
+                    }
+                } catch (error) {
+                    const action = this.isEditMode ? 'updating' : 'creating';
+                    this.showAlert(`Error ${action} payment link: ${error.message}`, 'danger');
+                } finally {
+                    this.setLoading(createBtn, false);
+                }
+            }
+            
+            async editPaymentLink(requestId) {
+                // Fetch the complete payment link data from the API
+                // The list endpoint may not return all details (like payment types)
+                this.showAlert('Loading payment link details...', 'info', 2000);
+                
+                try {
+                    const response = await this.makeApiCall('GET', `paymentrequest/${requestId}?overrideMerchantId=${this.merchantId}`);
+                    
+                    if (!response.ok) {
+                        // Fallback to cached data if individual fetch fails
+                        console.warn('Could not fetch individual payment link, using cached data');
+                        const cachedLink = this.paymentLinks.find(l => l.requestId === requestId);
+                        if (!cachedLink) {
+                            this.showAlert('Payment link not found. Please refresh the list.', 'danger');
+                            return;
+                        }
+                        this.proceedWithEdit(requestId, cachedLink);
+                        return;
+                    }
+                    
+                    const link = await response.json();
+                    console.log('Fetched full payment link data:', JSON.stringify(link, null, 2));
+                    this.proceedWithEdit(requestId, link);
+                    
+                } catch (error) {
+                    console.error('Error fetching payment link:', error);
+                    // Fallback to cached data
+                    const cachedLink = this.paymentLinks.find(l => l.requestId === requestId);
+                    if (cachedLink) {
+                        this.proceedWithEdit(requestId, cachedLink);
+                    } else {
+                        this.showAlert('Error loading payment link details: ' + error.message, 'danger');
+                    }
+                }
+            }
+            
+            proceedWithEdit(requestId, link) {
+                // Set edit mode
+                this.isEditMode = true;
+                this.editingRequestId = requestId;
+                
+                // Clear existing form data
+                this.clearFormData();
+                
+                // Populate form with link data
+                this.populateFormFromLink(link);
+                
+                // Update UI to show we're in edit mode
+                this.updateEditModeUI(true);
+                
+                // Switch to create tab
+                this.switchTab('create');
+                
+                // Check if payment types were loaded from API
+                const paymentTypes = link.paymentTypesAllowed || link.paymentTypes || [];
+                if (!paymentTypes || paymentTypes.length === 0) {
+                    // Try to load default payment types from the most recent template
+                    this.loadDefaultPaymentTypes();
+                    this.showAlert('Editing payment link. Payment Types loaded from defaults. Make your changes and click "Update Payment Link" to save.', 'info');
+                } else {
+                    this.showAlert('Editing payment link. Make your changes and click "Update Payment Link" to save.', 'info');
+                }
+            }
+            
+            populateFormFromLink(link) {
+                // Debug: Log the full link object to see the actual structure
+                console.log('Editing payment link - full data:', JSON.stringify(link, null, 2));
+                console.log('Payment types from link:', link.paymentTypesAllowed, link.paymentTypes);
+                
+                const tp = link.transactionProperties || {};
+                const dp = link.displayProperties || {};
+                
+                // Transaction Properties
+                if (tp.amount) document.getElementById('amount').value = tp.amount;
+                if (tp.invoiceNo) document.getElementById('invoiceNo').value = tp.invoiceNo;
+                if (tp.paymentFeeAmount) document.getElementById('paymentFeeAmount').value = tp.paymentFeeAmount;
+                if (tp.paymentFeeDescription) document.getElementById('paymentFeeDescription').value = tp.paymentFeeDescription;
+                if (tp.taxAmount) document.getElementById('taxAmount').value = tp.taxAmount;
+                if (tp.surchargeAmount) document.getElementById('surchargeAmount').value = tp.surchargeAmount;
+                
+                // Tip configuration
+                if (tp.includeTip) {
+                    document.getElementById('includeTip').checked = true;
+                    document.getElementById('tipConfiguration').style.display = 'block';
+                    
+                    if (tp.allowedTipPercentages && Array.isArray(tp.allowedTipPercentages)) {
+                        document.querySelectorAll('.tip-percentage-btn').forEach(btn => {
+                            const percentage = parseFloat(btn.getAttribute('data-percentage'));
+                            if (tp.allowedTipPercentages.includes(percentage)) {
+                                btn.classList.remove('btn-outline-primary');
+                                btn.classList.add('btn-primary');
+                            }
+                        });
+                    }
+                }
+                
+                // Line items
+                if (tp.items && Array.isArray(tp.items)) {
+                    tp.items.forEach(item => {
+                        this.addLineItem();
+                        const currentItem = document.getElementById(`lineItem_${this.lineItemCount}`);
+                        if (currentItem) {
+                            if (item.itemAmount) currentItem.querySelector('.item-amount').value = item.itemAmount;
+                            if (item.itemDescription) currentItem.querySelector('.item-description').value = item.itemDescription;
+                            if (item.itemQuantity) currentItem.querySelector('.item-quantity').value = item.itemQuantity;
+                            if (item.itemProductCode) currentItem.querySelector('.item-product-code').value = item.itemProductCode;
+                            if (item.itemUnitOfMeasure) currentItem.querySelector('.item-unit-measure').value = item.itemUnitOfMeasure;
+                            if (item.itemCommodityCode) currentItem.querySelector('.item-commodity-code').value = item.itemCommodityCode;
+                        }
+                    });
+                }
+                
+                // Recurring configuration
+                if (tp.isRecurring) {
+                    document.getElementById('isRecurring').checked = true;
+                    document.getElementById('recurringConfiguration').style.display = 'block';
+                    if (tp.recurringLabel) document.getElementById('recurringLabel').value = tp.recurringLabel;
+                    if (tp.recurringDescription) document.getElementById('recurringDescription').value = tp.recurringDescription;
+                    if (tp.recurringManagementUrl) document.getElementById('recurringManagementUrl').value = tp.recurringManagementUrl;
+                    if (tp.recurringIntervalUnit) document.getElementById('recurringIntervalUnit').value = tp.recurringIntervalUnit;
+                    if (tp.recurringIntervalCount) document.getElementById('recurringIntervalCount').value = tp.recurringIntervalCount;
+                }
+                
+                // Display Properties
+                if (dp.merchantName) document.getElementById('merchantName').value = dp.merchantName;
+                if (dp.initialMessage) document.getElementById('initialMessage').value = dp.initialMessage;
+                if (dp.thankYouMessage) document.getElementById('thankYouMessage').value = dp.thankYouMessage;
+                if (dp.additionalMessage) document.getElementById('additionalMessage').value = dp.additionalMessage;
+                if (dp.additionalMessageHeader) document.getElementById('additionalMessageHeader').value = dp.additionalMessageHeader;
+                if (dp.orderItemsHeader) document.getElementById('orderItemsHeader').value = dp.orderItemsHeader;
+                if (dp.receiptHeader) document.getElementById('receiptHeader').value = dp.receiptHeader;
+                if (dp.invitationSubject) document.getElementById('invitationSubject').value = dp.invitationSubject;
+                if (dp.smsReceiptMessage) document.getElementById('smsReceiptMessage').value = dp.smsReceiptMessage;
+                if (dp.requireGoogleCaptcha) document.getElementById('requireGoogleCaptcha').checked = true;
+                
+                // Color schemes
+                if (dp.lightModeColorScheme) {
+                    const lcs = dp.lightModeColorScheme;
+                    if (lcs.bodyBackgroundColor) this.setColorField('lightBodyBackground', lcs.bodyBackgroundColor);
+                    if (lcs.headerBackgroundColor) this.setColorField('lightHeaderBackground', lcs.headerBackgroundColor);
+                    if (lcs.fontColor) this.setColorField('lightFontColor', lcs.fontColor);
+                    if (lcs.headerFontColor) this.setColorField('lightHeaderFontColor', lcs.headerFontColor);
+                    if (lcs.calloutBackgroundColor) this.setColorField('lightCalloutBackground', lcs.calloutBackgroundColor);
+                    if (lcs.buttonColorUnselected) this.setColorField('lightButtonUnselected', lcs.buttonColorUnselected);
+                    if (lcs.buttonColorHover) this.setColorField('lightButtonHover', lcs.buttonColorHover);
+                    if (lcs.buttonColorSelected) this.setColorField('lightButtonSelected', lcs.buttonColorSelected);
+                    if (lcs.buttonTextColorUnselected) this.setColorField('lightButtonTextUnselected', lcs.buttonTextColorUnselected);
+                    if (lcs.buttonTextColorHover) this.setColorField('lightButtonTextHover', lcs.buttonTextColorHover);
+                    if (lcs.buttonTextColorSelected) this.setColorField('lightButtonTextSelected', lcs.buttonTextColorSelected);
+                    if (lcs.headerLogoUrl) document.getElementById('lightHeaderLogoUrl').value = lcs.headerLogoUrl;
+                }
+                
+                if (dp.darkModeColorScheme) {
+                    const dcs = dp.darkModeColorScheme;
+                    if (dcs.bodyBackgroundColor) this.setColorField('darkBodyBackground', dcs.bodyBackgroundColor);
+                    if (dcs.headerBackgroundColor) this.setColorField('darkHeaderBackground', dcs.headerBackgroundColor);
+                    if (dcs.fontColor) this.setColorField('darkFontColor', dcs.fontColor);
+                    if (dcs.headerFontColor) this.setColorField('darkHeaderFontColor', dcs.headerFontColor);
+                    if (dcs.calloutBackgroundColor) this.setColorField('darkCalloutBackground', dcs.calloutBackgroundColor);
+                    if (dcs.buttonColorUnselected) this.setColorField('darkButtonUnselected', dcs.buttonColorUnselected);
+                    if (dcs.buttonColorHover) this.setColorField('darkButtonHover', dcs.buttonColorHover);
+                    if (dcs.buttonColorSelected) this.setColorField('darkButtonSelected', dcs.buttonColorSelected);
+                    if (dcs.buttonTextColorUnselected) this.setColorField('darkButtonTextUnselected', dcs.buttonTextColorUnselected);
+                    if (dcs.buttonTextColorHover) this.setColorField('darkButtonTextHover', dcs.buttonTextColorHover);
+                    if (dcs.buttonTextColorSelected) this.setColorField('darkButtonTextSelected', dcs.buttonTextColorSelected);
+                    if (dcs.headerLogoUrl) document.getElementById('darkHeaderLogoUrl').value = dcs.headerLogoUrl;
+                }
+                
+                // Favicon URLs
+                if (dp.favicon32x32Url) document.getElementById('favicon32x32Url').value = dp.favicon32x32Url;
+                if (dp.favicon180x180Url) document.getElementById('favicon180x180Url').value = dp.favicon180x180Url;
+                if (dp.favicon192x192Url) document.getElementById('favicon192x192Url').value = dp.favicon192x192Url;
+                
+                // Payment Types - check both possible property names from API response
+                const paymentTypes = link.paymentTypesAllowed || link.paymentTypes || [];
+                console.log('Processing payment types:', JSON.stringify(paymentTypes, null, 2));
+                
+                if (Array.isArray(paymentTypes) && paymentTypes.length > 0) {
+                    // Check if payment types are objects with MIDs or just strings
+                    const hasFullData = paymentTypes.some(pt => 
+                        typeof pt === 'object' && (pt.merchantId || pt.mid || pt.MerchantId)
+                    );
+                    
+                    if (hasFullData) {
+                        // API returned full payment type objects with MIDs
+                        paymentTypes.forEach(pt => {
+                            if (typeof pt === 'object') {
+                                this.addPaymentType();
+                                const currentType = document.getElementById(`paymentType_${this.paymentTypeCount}`);
+                                if (currentType) {
+                                    // Check both possible property names for merchant ID
+                                    const mid = pt.merchantId || pt.mid || pt.MerchantId || pt.MID || '';
+                                    if (mid) currentType.querySelector('.payment-merchant-id').value = mid;
+                                    
+                                    // Check both possible property names for payment type
+                                    const pType = pt.paymentType || pt.type || pt.PaymentType || pt.Type || '';
+                                    if (pType) currentType.querySelector('.payment-type').value = pType;
+                                    
+                                    // Apple Pay MID
+                                    const appleMid = pt.applePayMid || pt.ApplePayMid || pt.applePayMID || '';
+                                    if (appleMid) currentType.querySelector('.apple-pay-mid').value = appleMid;
+                                    
+                                    // Google Pay Business ID
+                                    const googleId = pt.googlePayBusinessId || pt.GooglePayBusinessId || pt.googlePayBusinessID || '';
+                                    if (googleId) currentType.querySelector('.google-pay-business-id').value = googleId;
+                                }
+                            }
+                        });
+                    } else {
+                        // API returned only payment type names (strings) without MIDs
+                        // Try to match with saved defaults or templates
+                        console.log('Payment types without MIDs detected, attempting to match with defaults');
+                        this.loadPaymentTypesWithDefaults(paymentTypes);
+                    }
+                }
+                
+                // Communication Methods
+                if (link.communicationMethods && Array.isArray(link.communicationMethods)) {
+                    link.communicationMethods.forEach(cm => {
+                        this.addCommunicationMethod();
+                        const currentMethod = document.getElementById(`communicationMethod_${this.communicationMethodCount}`);
+                        if (currentMethod) {
+                            if (cm.communicationType) currentMethod.querySelector('.communication-type').value = cm.communicationType;
+                            if (cm.deliveryAddress) currentMethod.querySelector('.delivery-address').value = cm.deliveryAddress;
+                        }
+                    });
+                }
+                
+                // Update calculations
+                this.updateCalculations();
+            }
+            
+            setColorField(fieldId, value) {
+                const colorPicker = document.getElementById(fieldId);
+                const hexInput = document.querySelector(`[data-color-target="${fieldId}"]`);
+                if (colorPicker) colorPicker.value = value;
+                if (hexInput) hexInput.value = value;
+            }
+            
+            updateEditModeUI(isEditing) {
+                const createBtn = document.getElementById('createPaymentLink');
+                const createHeader = document.querySelector('#create h2');
+                
+                if (isEditing) {
+                    createBtn.innerHTML = '<span class="loading-spinner spinner-border spinner-border-sm me-2" role="status"></span><i class="bi bi-pencil-square"></i> Update Payment Link';
+                    createHeader.innerHTML = '<i class="bi bi-pencil-square"></i> Edit Payment Link';
+                } else {
+                    createBtn.innerHTML = '<span class="loading-spinner spinner-border spinner-border-sm me-2" role="status"></span><i class="bi bi-link-45deg"></i> Create Payment Link';
+                    createHeader.innerHTML = '<i class="bi bi-plus-circle"></i> Create Payment Link';
+                }
+            }
+            
+            resetEditMode() {
+                this.isEditMode = false;
+                this.editingRequestId = null;
+                this.updateEditModeUI(false);
+            }
+
+            loadPaymentTypesWithDefaults(paymentTypeNames) {
+                // API returned payment type names without MIDs
+                // Try to match with saved templates or use hardcoded defaults
+                const midMap = {};
+                
+                // First, try to get MIDs from saved templates
+                if (this.templates && this.templates.length > 0) {
+                    for (let i = this.templates.length - 1; i >= 0; i--) {
+                        const template = this.templates[i];
+                        if (template.data && template.data.paymentTypesAllowed) {
+                            template.data.paymentTypesAllowed.forEach(pt => {
+                                if (pt.paymentType && pt.merchantId && !midMap[pt.paymentType]) {
+                                    midMap[pt.paymentType] = {
+                                        merchantId: pt.merchantId,
+                                        applePayMid: pt.applePayMid || '',
+                                        googlePayBusinessId: pt.googlePayBusinessId || ''
+                                    };
+                                }
+                            });
+                        }
+                    }
+                }
+                
+                // Hardcoded defaults as fallback - configure with your own MIDs
+                const defaultMids = {
+                    'CreditDebit': { merchantId: '', applePayMid: '', googlePayBusinessId: '' },
+                    'ACH': { merchantId: '', applePayMid: '', googlePayBusinessId: '' },
+                    'Gift': { merchantId: '', applePayMid: '', googlePayBusinessId: '' }
+                };
+                
+                // Process each payment type from the API
+                paymentTypeNames.forEach(pt => {
+                    const paymentTypeName = typeof pt === 'string' ? pt : (pt.paymentType || pt.type || '');
+                    if (!paymentTypeName) return;
+                    
+                    this.addPaymentType();
+                    const currentType = document.getElementById(`paymentType_${this.paymentTypeCount}`);
+                    if (currentType) {
+                        currentType.querySelector('.payment-type').value = paymentTypeName;
+                        const midInfo = midMap[paymentTypeName] || defaultMids[paymentTypeName] || {};
+                        if (midInfo.merchantId) currentType.querySelector('.payment-merchant-id').value = midInfo.merchantId;
+                        if (midInfo.applePayMid) currentType.querySelector('.apple-pay-mid').value = midInfo.applePayMid;
+                        if (midInfo.googlePayBusinessId) currentType.querySelector('.google-pay-business-id').value = midInfo.googlePayBusinessId;
+                    }
+                });
+                console.log('Loaded payment types with defaults:', paymentTypeNames);
+            }
+
+            loadDefaultPaymentTypes() {
+                // Try to load payment types from the most recent template
+                if (this.templates && this.templates.length > 0) {
+                    // Find the most recent template with payment types
+                    for (let i = this.templates.length - 1; i >= 0; i--) {
+                        const template = this.templates[i];
+                        if (template.data && template.data.paymentTypesAllowed && template.data.paymentTypesAllowed.length > 0) {
+                            template.data.paymentTypesAllowed.forEach(pt => {
+                                this.addPaymentType();
+                                const currentType = document.getElementById(`paymentType_${this.paymentTypeCount}`);
+                                if (currentType) {
+                                    if (pt.merchantId) currentType.querySelector('.payment-merchant-id').value = pt.merchantId;
+                                    if (pt.paymentType) currentType.querySelector('.payment-type').value = pt.paymentType;
+                                    if (pt.applePayMid) currentType.querySelector('.apple-pay-mid').value = pt.applePayMid;
+                                    if (pt.googlePayBusinessId) currentType.querySelector('.google-pay-business-id').value = pt.googlePayBusinessId;
+                                }
+                            });
+                            console.log('Loaded default payment types from template:', template.name);
+                            return true;
+                        }
+                    }
+                }
+                
+                // Fallback: Load default payment types - configure with your own MIDs
+                const defaultPaymentTypes = [
+                    { merchantId: '', paymentType: 'CreditDebit', applePayMid: '', googlePayBusinessId: '' },
+                    { merchantId: '', paymentType: 'ACH' },
+                    { merchantId: '', paymentType: 'Gift' }
+                ];
+                
+                defaultPaymentTypes.forEach(pt => {
+                    this.addPaymentType();
+                    const currentType = document.getElementById(`paymentType_${this.paymentTypeCount}`);
+                    if (currentType) {
+                        if (pt.merchantId) currentType.querySelector('.payment-merchant-id').value = pt.merchantId;
+                        if (pt.paymentType) currentType.querySelector('.payment-type').value = pt.paymentType;
+                        if (pt.applePayMid) currentType.querySelector('.apple-pay-mid').value = pt.applePayMid;
+                        if (pt.googlePayBusinessId) currentType.querySelector('.google-pay-business-id').value = pt.googlePayBusinessId;
+                    }
+                });
+                console.log('Loaded hardcoded default payment types');
+                return true;
+            }
+
+            async sendCommunication(requestId, communicationMethods = null) {
+                // Send/resend the payment link communication
+                // If no communication methods provided, get them from the form
+                if (!communicationMethods) {
+                    communicationMethods = [];
+                    document.querySelectorAll('#communicationMethods .item-row').forEach(row => {
+                        const communicationType = row.querySelector('.communication-type').value;
+                        const deliveryAddress = row.querySelector('.delivery-address').value;
+                        
+                        if (communicationType && deliveryAddress) {
+                            communicationMethods.push({
+                                communicationType: communicationType,
+                                deliveryAddress: deliveryAddress
+                            });
+                        }
+                    });
+                }
+                
+                try {
+                    // If we have communication methods, send them in the body
+                    // Otherwise, the API will use the most recently configured methods
+                    const response = communicationMethods.length > 0
+                        ? await this.makeApiCall('PUT', `paymentrequest/${requestId}/sendcommunication?overrideMerchantId=${this.merchantId}`, communicationMethods)
+                        : await this.makeApiCall('PUT', `paymentrequest/${requestId}/sendcommunication?overrideMerchantId=${this.merchantId}`);
+                    
+                    if (response.ok) {
+                        this.showAlert('Payment link sent successfully!', 'success');
+                    } else {
+                        const error = await response.text();
+                        this.showAlert(`Error sending payment link: ${error}`, 'danger');
+                    }
+                } catch (error) {
+                    this.showAlert(`Error sending payment link: ${error.message}`, 'danger');
+                }
+            }
+
+            buildPaymentRequestData() {
+                // Build transaction properties
+                const transactionProperties = {
+                    amount: parseFloat(document.getElementById('amount').value),
+                    invoiceNo: document.getElementById('invoiceNo').value
+                };
+
+                // Add optional transaction fields
+                const paymentFeeAmount = parseFloat(document.getElementById('paymentFeeAmount').value || 0);
+                if (paymentFeeAmount > 0) {
+                    transactionProperties.paymentFeeAmount = paymentFeeAmount;
+                    transactionProperties.paymentFeeDescription = document.getElementById('paymentFeeDescription').value || 'Payment Fee';
+                }
+
+                const taxAmount = parseFloat(document.getElementById('taxAmount').value || 0);
+                if (taxAmount > 0) {
+                    transactionProperties.taxAmount = taxAmount;
+                }
+
+                const surchargeAmount = parseFloat(document.getElementById('surchargeAmount').value || 0);
+                if (surchargeAmount > 0) {
+                    transactionProperties.surchargeAmount = surchargeAmount;
+                }
+
+                // Add tip configuration
+                if (document.getElementById('includeTip').checked) {
+                    transactionProperties.includeTip = true;
+                    const selectedTips = [];
+                    document.querySelectorAll('.tip-percentage-btn.btn-primary').forEach(btn => {
+                        selectedTips.push(parseFloat(btn.getAttribute('data-percentage')));
+                    });
+                    if (selectedTips.length > 0) {
+                        transactionProperties.allowedTipPercentages = selectedTips;
+                    }
+                }
+
+                // Add line items
+                const items = [];
+                document.querySelectorAll('#lineItems .item-row').forEach(item => {
+                    const amount = parseFloat(item.querySelector('.item-amount')?.value || 0);
+                    const description = item.querySelector('.item-description')?.value;
+                    
+                    if (amount > 0 || description) {
+                        const itemData = {
+                            itemAmount: amount,
+                            itemDescription: description,
+                            itemQuantity: parseInt(item.querySelector('.item-quantity')?.value || 1)
+                        };
+
+                        const productCode = item.querySelector('.item-product-code')?.value;
+                        if (productCode) itemData.itemProductCode = productCode;
+
+                        const unitOfMeasure = item.querySelector('.item-unit-measure')?.value;
+                        if (unitOfMeasure) itemData.itemUnitOfMeasure = unitOfMeasure;
+
+                        const commodityCode = item.querySelector('.item-commodity-code')?.value;
+                        if (commodityCode) itemData.itemCommodityCode = commodityCode;
+
+                        items.push(itemData);
+                    }
+                });
+                if (items.length > 0) {
+                    transactionProperties.items = items;
+                }
+
+                // Add recurring configuration
+                if (document.getElementById('isRecurring').checked) {
+                    transactionProperties.isRecurring = true;
+                    const recurringLabel = document.getElementById('recurringLabel').value;
+                    if (recurringLabel) transactionProperties.recurringLabel = recurringLabel;
+
+                    const recurringDescription = document.getElementById('recurringDescription').value;
+                    if (recurringDescription) transactionProperties.recurringDescription = recurringDescription;
+
+                    const recurringManagementUrl = document.getElementById('recurringManagementUrl').value;
+                    if (recurringManagementUrl) transactionProperties.recurringManagementUrl = recurringManagementUrl;
+
+                    transactionProperties.recurringIntervalUnit = document.getElementById('recurringIntervalUnit').value;
+                    transactionProperties.recurringIntervalCount = parseInt(document.getElementById('recurringIntervalCount').value);
+                }
+
+                // Build display properties
+                const displayProperties = {
+                    merchantName: document.getElementById('merchantName').value
+                };
+
+                const initialMessage = document.getElementById('initialMessage').value;
+                if (initialMessage) displayProperties.initialMessage = initialMessage;
+
+                const thankYouMessage = document.getElementById('thankYouMessage').value;
+                if (thankYouMessage) displayProperties.thankYouMessage = thankYouMessage;
+
+                const additionalMessage = document.getElementById('additionalMessage').value;
+                if (additionalMessage) displayProperties.additionalMessage = additionalMessage;
+
+                const additionalMessageHeader = document.getElementById('additionalMessageHeader').value;
+                if (additionalMessageHeader) displayProperties.additionalMessageHeader = additionalMessageHeader;
+
+                const orderItemsHeader = document.getElementById('orderItemsHeader').value;
+                if (orderItemsHeader) displayProperties.orderItemsHeader = orderItemsHeader;
+
+                const receiptHeader = document.getElementById('receiptHeader').value;
+                if (receiptHeader) displayProperties.receiptHeader = receiptHeader;
+
+                const invitationSubject = document.getElementById('invitationSubject').value;
+                if (invitationSubject) displayProperties.invitationSubject = invitationSubject;
+
+                const smsReceiptMessage = document.getElementById('smsReceiptMessage').value;
+                if (smsReceiptMessage) displayProperties.smsReceiptMessage = smsReceiptMessage;
+
+                const requireGoogleCaptcha = document.getElementById('requireGoogleCaptcha').checked;
+                displayProperties.requireGoogleCaptcha = requireGoogleCaptcha ? true : false;
+
+                // Add color schemes if customized
+                const lightModeColorScheme = {
+                    bodyBackgroundColor: document.getElementById('lightBodyBackground').value,
+                    headerBackgroundColor: document.getElementById('lightHeaderBackground').value,
+                    fontColor: document.getElementById('lightFontColor').value,
+                    headerFontColor: document.getElementById('lightHeaderFontColor').value,
+                    calloutBackgroundColor: document.getElementById('lightCalloutBackground').value,
+                    buttonColorUnselected: document.getElementById('lightButtonUnselected').value,
+                    buttonColorHover: document.getElementById('lightButtonHover').value,
+                    buttonColorSelected: document.getElementById('lightButtonSelected').value,
+                    buttonTextColorUnselected: document.getElementById('lightButtonTextUnselected').value,
+                    buttonTextColorHover: document.getElementById('lightButtonTextHover').value,
+                    buttonTextColorSelected: document.getElementById('lightButtonTextSelected').value
+                };
+                const lightHeaderLogo = document.getElementById('lightHeaderLogoUrl').value;
+                if (lightHeaderLogo) lightModeColorScheme.headerLogoUrl = lightHeaderLogo;
+                displayProperties.lightModeColorScheme = lightModeColorScheme;
+
+                const darkModeColorScheme = {
+                    bodyBackgroundColor: document.getElementById('darkBodyBackground').value,
+                    headerBackgroundColor: document.getElementById('darkHeaderBackground').value,
+                    fontColor: document.getElementById('darkFontColor').value,
+                    headerFontColor: document.getElementById('darkHeaderFontColor').value,
+                    calloutBackgroundColor: document.getElementById('darkCalloutBackground').value,
+                    buttonColorUnselected: document.getElementById('darkButtonUnselected').value,
+                    buttonColorHover: document.getElementById('darkButtonHover').value,
+                    buttonColorSelected: document.getElementById('darkButtonSelected').value,
+                    buttonTextColorUnselected: document.getElementById('darkButtonTextUnselected').value,
+                    buttonTextColorHover: document.getElementById('darkButtonTextHover').value,
+                    buttonTextColorSelected: document.getElementById('darkButtonTextSelected').value
+                };
+                const darkHeaderLogo = document.getElementById('darkHeaderLogoUrl').value;
+                if (darkHeaderLogo) darkModeColorScheme.headerLogoUrl = darkHeaderLogo;
+                displayProperties.darkModeColorScheme = darkModeColorScheme;
+
+                // Add favicon URLs
+                const favicon32 = document.getElementById('favicon32x32Url').value;
+                if (favicon32) displayProperties.favicon32x32Url = favicon32;
+
+                const favicon180 = document.getElementById('favicon180x180Url').value;
+                if (favicon180) displayProperties.favicon180x180Url = favicon180;
+
+                const favicon192 = document.getElementById('favicon192x192Url').value;
+                if (favicon192) displayProperties.favicon192x192Url = favicon192;
+
+                // Build payment types
+                const paymentTypes = [];
+                document.querySelectorAll('#paymentTypes .item-row').forEach(row => {
+                    const merchantId = row.querySelector('.payment-merchant-id').value;
+                    const paymentType = row.querySelector('.payment-type').value;
+                    
+                    if (merchantId && paymentType) {
+                        const paymentTypeData = {
+                            merchantId: merchantId,
+                            paymentType: paymentType
+                        };
+
+                        const applePayMid = row.querySelector('.apple-pay-mid').value;
+                        if (applePayMid) paymentTypeData.applePayMid = applePayMid;
+
+                        const googlePayBusinessId = row.querySelector('.google-pay-business-id').value;
+                        if (googlePayBusinessId) paymentTypeData.googlePayBusinessId = googlePayBusinessId;
+
+                        paymentTypes.push(paymentTypeData);
+                    }
+                });
+
+                // Build communication methods
+                const communicationMethods = [];
+                document.querySelectorAll('#communicationMethods .item-row').forEach(row => {
+                    const communicationType = row.querySelector('.communication-type').value;
+                    const deliveryAddress = row.querySelector('.delivery-address').value;
+                    
+                    if (communicationType && deliveryAddress) {
+                        communicationMethods.push({
+                            communicationType: communicationType,
+                            deliveryAddress: deliveryAddress
+                        });
+                    }
+                });
+
+                // Build final request object
+                const requestData = {
+                    transactionProperties: transactionProperties,
+                    displayProperties: displayProperties,
+                    paymentTypesAllowed: paymentTypes
+                };
+
+                if (communicationMethods.length > 0) {
+                    requestData.communicationMethods = communicationMethods;
+                }
+
+                // Add Twilio API keys if any SMS communication method is present
+                const hasSmsMethod = communicationMethods.some(m => m.communicationType === 'Sms');
+                const twilioAccountSid = document.getElementById('twilioAccountSid').value;
+                const twilioApiKey = document.getElementById('twilioApiKey').value;
+                const twilioApiSecret = document.getElementById('twilioApiSecret').value;
+                const twilioFromPhoneNumber = document.getElementById('twilioFromPhoneNumber').value;
+
+                if (hasSmsMethod && twilioAccountSid && twilioApiKey && twilioApiSecret && twilioFromPhoneNumber) {
+                    requestData.apiKeys = {
+                        TwilioAccountSid: twilioAccountSid,
+                        TwilioApiKey: twilioApiKey,
+                        TwilioApiSecret: twilioApiSecret,
+                        TwilioFromPhoneNumber: twilioFromPhoneNumber
+                    };
+                }
+
+                return requestData;
+            }
+
+            validateForm() {
+                let isValid = true;
+                const errors = [];
+
+                // Check required fields
+                const amount = document.getElementById('amount').value;
+                if (!amount || parseFloat(amount) <= 0) {
+                    errors.push('Amount is required and must be greater than 0');
+                    isValid = false;
+                }
+
+                const invoiceNo = document.getElementById('invoiceNo').value;
+                if (!invoiceNo) {
+                    errors.push('Invoice number is required');
+                    isValid = false;
+                }
+
+                const merchantName = document.getElementById('merchantName').value;
+                if (!merchantName) {
+                    errors.push('Merchant name is required');
+                    isValid = false;
+                }
+
+                // Check payment types
+                const paymentTypeRows = document.querySelectorAll('#paymentTypes .item-row');
+                let hasValidPaymentType = false;
+                paymentTypeRows.forEach(row => {
+                    const merchantId = row.querySelector('.payment-merchant-id').value;
+                    const paymentType = row.querySelector('.payment-type').value;
+                    if (merchantId && paymentType) {
+                        hasValidPaymentType = true;
+                    }
+                });
+
+                if (!hasValidPaymentType) {
+                    errors.push('At least one payment type with merchant ID is required');
+                    isValid = false;
+                }
+
+                if (!isValid) {
+                    this.showAlert('Please fix the following errors:\n• ' + errors.join('\n• '), 'danger');
+                }
+
+                return isValid;
+            }
+
+            showPaymentLinkResult(result) {
+                const resultHtml = `
+                    <div class="alert alert-success alert-custom alert-success-custom">
+                        <h5><i class="bi bi-check-circle"></i> Payment Link Created Successfully!</h5>
+                        <div class="row">
+                            <div class="col-md-6">
+                                <p><strong>Request ID:</strong> ${result.requestId}</p>
+                                <p><strong>Public Link ID:</strong> ${result.publicLinkId}</p>
+                                <p><strong>Status:</strong> ${result.status}</p>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="d-flex flex-column gap-2">
+                                    <button class="btn btn-primary btn-sm copy-button" onclick="payLinkManager.copyToClipboard('${result.publicLinkUrl}')">
+                                        <i class="bi bi-clipboard"></i> Copy Payment URL
+                                    </button>
+                                    <a href="${result.publicLinkUrl}" target="_blank" class="btn btn-outline-primary btn-sm">
+                                        <i class="bi bi-box-arrow-up-right"></i> Open Payment Link
+                                    </a>
+                                    <button class="btn btn-outline-secondary btn-sm copy-button" onclick="payLinkManager.copyToClipboard('${result.publicLinkQRCodeUrl}')">
+                                        <i class="bi bi-qr-code"></i> Copy QR Code URL
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                `;
+
+                // Insert result at the bottom of the create form, near the create button
+                const createTab = document.getElementById('create');
+                const existingResult = createTab.querySelector('.payment-link-result');
+                if (existingResult) {
+                    existingResult.remove();
+                }
+
+                const resultDiv = document.createElement('div');
+                resultDiv.className = 'payment-link-result mt-4';
+                resultDiv.innerHTML = resultHtml;
+                const form = createTab.querySelector('form');
+                form.appendChild(resultDiv);
+                
+                // Scroll to the result
+                resultDiv.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            }
+
+            async loadPaymentLinks(resetPage = true) {
+                const container = document.getElementById('paymentLinksContainer');
+                container.innerHTML = `
+                    <div class="text-center py-4">
+                        <div class="loading-spinner spinner-border" role="status">
+                            <span class="visually-hidden">Loading...</span>
+                        </div>
+                        <p class="mt-2">Loading payment links...</p>
+                    </div>
+                `;
+
+                try {
+                    // Reset to first page when called with resetPage=true (default)
+                    if (resetPage) {
+                        this.currentPage = 1;
+                        this.serverPageNumber = 0;
+                    }
+
+                    // Get filter values
+                    const includeOpen = document.getElementById('filterOpen').checked;
+                    const includePaid = document.getElementById('filterPaid').checked;
+                    const includeCancelled = document.getElementById('filterCancelled').checked;
+                    
+                    // Get search and date filters
+                    const searchQuery = document.getElementById('searchQuery').value.trim();
+                    const startDateValue = document.getElementById('startDate').value;
+                    const endDateValue = document.getElementById('endDate').value;
+
+                    // Add search filter - only use API search for pure numeric invoice numbers
+                    // Email, phone, and name searches will be done client-side after loading
+                    let clientSideSearchQuery = '';
+                    if (searchQuery) {
+                        // Only treat as invoice number if it's purely numeric
+                        if (/^\d+$/.test(searchQuery)) {
+                            // Pure numeric - use API invoice search
+                        } else {
+                            // Contains letters or special chars - filter client-side
+                            clientSideSearchQuery = searchQuery.toLowerCase();
+                        }
+                    }
+
+                    // Build URL parameters
+                    const params = new URLSearchParams();
+                    params.append('includeOpen', includeOpen);
+                    params.append('includePaid', includePaid);
+                    params.append('includeCancelled', includeCancelled);
+                    // Use larger page size for client-side filtering to get more results
+                    params.append('pageSize', clientSideSearchQuery ? 100 : this.itemsPerPage);
+                    params.append('pageNumber', clientSideSearchQuery ? 0 : this.serverPageNumber);
+                    params.append('overrideMerchantId', this.merchantId);
+                    
+                    // Add invoice number search to API if not doing client-side search
+                    if (searchQuery && !clientSideSearchQuery) {
+                        params.append('invoiceNumbers', searchQuery);
+                    }
+                    
+                    if (startDateValue) {
+                        // Convert local datetime to ISO 8601 format
+                        const startDate = new Date(startDateValue).toISOString();
+                        params.append('startDate', startDate);
+                    }
+                    
+                    if (endDateValue) {
+                        // Convert local datetime to ISO 8601 format
+                        const endDate = new Date(endDateValue).toISOString();
+                        params.append('endDate', endDate);
+                    }
+
+                    const url = `paymentrequest/merchant?${params.toString()}`;
+                    const response = await this.makeApiCall('GET', url);
+                    
+                    if (response.ok) {
+                        const result = await response.json();
+                        
+                        // Handle both array response and paginated response
+                        if (Array.isArray(result)) {
+                            // Legacy response format - treat as single page
+                            this.paymentLinks = result;
+                            this.totalItems = result.length;
+                            this.totalPages = 1;
+                        } else if (result.data) {
+                            // Paginated response format
+                            this.paymentLinks = result.data;
+                            this.totalItems = result.totalCount || result.total || result.data.length;
+                            this.totalPages = Math.max(1, Math.ceil(this.totalItems / this.itemsPerPage));
+                        } else {
+                            // Fallback
+                            this.paymentLinks = [];
+                            this.totalItems = 0;
+                            this.totalPages = 1;
+                        }
+                        
+                        // Apply client-side filtering for email/phone searches
+                        let filteredLinks = this.paymentLinks;
+                        if (clientSideSearchQuery) {
+                            filteredLinks = this.paymentLinks.filter(link => {
+                                const methods = link.communicationMethods || [];
+                                return methods.some(m => {
+                                    const address = (m.deliveryAddress || '').toLowerCase();
+                                    return address.includes(clientSideSearchQuery);
+                                });
+                            });
+                            this.totalItems = filteredLinks.length;
+                            this.totalPages = Math.max(1, Math.ceil(this.totalItems / this.itemsPerPage));
+                        }
+                        
+                        this.renderPaymentLinks(filteredLinks);
+                        this.updatePaginationControls();
+                    } else {
+                        container.innerHTML = `
+                            <div class="alert alert-danger alert-custom alert-danger-custom">
+                                <i class="bi bi-exclamation-triangle"></i> Error loading payment links: ${response.statusText}
+                            </div>
+                        `;
+                    }
+                } catch (error) {
+                    container.innerHTML = `
+                        <div class="alert alert-danger alert-custom alert-danger-custom">
+                            <i class="bi bi-exclamation-triangle"></i> Error loading payment links: ${error.message}
+                        </div>
+                    `;
+                }
+            }
+
+            getRecipientDisplay(link) {
+                const methods = link.communicationMethods || [];
+                if (methods.length === 0) return '';
+                
+                const emails = [];
+                const phones = [];
+                
+                methods.filter(m => m.deliveryAddress).forEach(m => {
+                    const type = (m.communicationType || '').toLowerCase();
+                    if (type === 'email') {
+                        emails.push(`📧 ${m.deliveryAddress}`);
+                    } else {
+                        phones.push(`📱 ${m.deliveryAddress}`);
+                    }
+                });
+                
+                // Return emails first, then phones on separate lines
+                return [...emails, ...phones].join('<br>');
+            }
+
+            renderPaymentLinks(links) {
+                const container = document.getElementById('paymentLinksContainer');
+                
+                if (links.length === 0) {
+                    container.innerHTML = `
+                        <div class="text-center py-4">
+                            <i class="bi bi-inbox" style="font-size: 3rem; color: #6c757d;"></i>
+                            <p class="mt-2">No payment links found</p>
+                        </div>
+                    `;
+                    return;
+                }
+
+                // Server already returns paginated data, no need to slice
+                const linksHtml = links.map(link => {
+                    const statusColor = link.status === 'Open' ? 'primary' : 
+                                      link.status === 'Paid' ? 'success' : 'secondary';
+                    const amount = link.transactionProperties?.amount || 0;
+                    const recipientDisplay = this.getRecipientDisplay(link);
+                    
+                    return `
+                        <div class="card payment-link-item mb-3">
+                            <div class="card-body">
+                                <div class="row align-items-center">
+                                    <div class="col-md-3">
+                                        <h6 class="card-title mb-1">${link.transactionProperties?.invoiceNo || 'N/A'}</h6>
+                                        <small class="text-muted">${link.displayProperties?.merchantName || 'N/A'}</small>
+                                    </div>
+                                    <div class="col-md-2">
+                                        <strong>$${amount.toFixed(2)}</strong>
+                                    </div>
+                                    <div class="col-md-2">
+                                        <span class="badge bg-${statusColor} status-badge">${link.status}</span>
+                                    </div>
+                                    <div class="col-md-2">
+                                        <small class="text-muted">
+                                            ${new Date(link.createdAt).toLocaleDateString()}
+                                        </small>
+                                    </div>
+                                    <div class="col-md-3">
+                                        <div class="btn-group btn-group-sm" role="group">
+                                            <button class="btn btn-outline-primary copy-button" onclick="payLinkManager.copyToClipboard('${link.publicLinkUrl}')" title="Copy URL">
+                                                <i class="bi bi-clipboard"></i>
+                                            </button>
+                                            <a href="${link.publicLinkUrl}" target="_blank" class="btn btn-outline-primary" title="Open Link">
+                                                <i class="bi bi-box-arrow-up-right"></i>
+                                            </a>
+                                            ${link.status === 'Open' ? `
+                                                <button class="btn btn-outline-secondary" onclick="payLinkManager.editPaymentLink('${link.requestId}')" title="Edit">
+                                                    <i class="bi bi-pencil"></i>
+                                                </button>
+                                                <button class="btn btn-outline-warning" onclick="payLinkManager.markAsPaid('${link.requestId}')" title="Mark as Paid">
+                                                    <i class="bi bi-check-circle"></i>
+                                                </button>
+                                                <button class="btn btn-outline-danger" onclick="payLinkManager.cancelPaymentLink('${link.requestId}')" title="Cancel">
+                                                    <i class="bi bi-x-circle"></i>
+                                                </button>
+                                            ` : ''}
+                                        </div>
+                                    </div>
+                                </div>
+                                ${link.publicLinkQRCodeUrl ? `
+                                    <div class="row mt-2">
+                                        <div class="col-12">
+                                            <small class="text-muted">
+                                                QR Code: <a href="${link.publicLinkQRCodeUrl}" target="_blank">${link.publicLinkQRCodeUrl}</a>
+                                            </small>
+                                        </div>
+                                    </div>
+                                ` : ''}
+                                ${recipientDisplay ? `
+                                    <div class="row mt-1">
+                                        <div class="col-12">
+                                            <small class="text-muted">${recipientDisplay}</small>
+                                        </div>
+                                    </div>
+                                ` : ''}
+                            </div>
+                        </div>
+                    `;
+                }).join('');
+
+                container.innerHTML = linksHtml;
+            }
+
+            async markAsPaid(requestId) {
+                if (!confirm('Are you sure you want to mark this payment link as paid externally?')) {
+                    return;
+                }
+
+                try {
+                    const response = await this.makeApiCall('PUT', `paymentrequest/${requestId}/markaspaid?overrideMerchantId=${this.merchantId}`);
+                    
+                    if (response.ok) {
+                        this.showAlert('Payment link marked as paid successfully!', 'success');
+                        this.loadPaymentLinks();
+                    } else {
+                        this.showAlert(`Error marking as paid: ${response.statusText}`, 'danger');
+                    }
+                } catch (error) {
+                    this.showAlert(`Error marking as paid: ${error.message}`, 'danger');
+                }
+            }
+
+            async cancelPaymentLink(requestId) {
+                if (!confirm('Are you sure you want to cancel this payment link?')) {
+                    return;
+                }
+
+                try {
+                    const response = await this.makeApiCall('PUT', `paymentrequest/${requestId}/cancel?overrideMerchantId=${this.merchantId}`);
+                    
+                    if (response.ok) {
+                        this.showAlert('Payment link cancelled successfully!', 'success');
+                        this.loadPaymentLinks();
+                    } else {
+                        this.showAlert(`Error cancelling payment link: ${response.statusText}`, 'danger');
+                    }
+                } catch (error) {
+                    this.showAlert(`Error cancelling payment link: ${error.message}`, 'danger');
+                }
+            }
+
+            saveAsTemplate() {
+                const templateName = prompt('Enter a name for this template:');
+                if (!templateName) return;
+
+                const templateData = {
+                    name: templateName,
+                    created: new Date().toISOString(),
+                    data: this.buildPaymentRequestData()
+                };
+
+                this.templates.push(templateData);
+                this.saveTemplates();
+                this.loadTemplates();
+                this.showAlert('Template saved successfully!', 'success');
+            }
+
+            loadTemplates() {
+                const saved = localStorage.getItem('paylink_templates');
+                if (saved) {
+                    try {
+                        this.templates = JSON.parse(saved);
+                    } catch (e) {
+                        this.templates = [];
+                    }
+                }
+                this.renderTemplates();
+            }
+
+            saveTemplates() {
+                localStorage.setItem('paylink_templates', JSON.stringify(this.templates));
+            }
+
+            renderTemplates() {
+                const container = document.getElementById('templatesList');
+                
+                if (this.templates.length === 0) {
+                    container.innerHTML = '<p class="text-muted">No templates saved yet.</p>';
+                    return;
+                }
+
+                const templatesHtml = this.templates.map((template, index) => `
+                    <div class="d-flex justify-content-between align-items-center mb-2 p-2 border rounded">
+                        <div>
+                            <strong>${template.name}</strong><br>
+                            <small class="text-muted">${new Date(template.created).toLocaleDateString()}</small>
+                        </div>
+                        <div class="btn-group btn-group-sm">
+                            <button class="btn btn-outline-primary" onclick="payLinkManager.loadTemplate(${index})">
+                                <i class="bi bi-box-arrow-in-down"></i> Load
+                            </button>
+                            <button class="btn btn-outline-danger" onclick="payLinkManager.deleteTemplate(${index})">
+                                <i class="bi bi-trash"></i>
+                            </button>
+                        </div>
+                    </div>
+                `).join('');
+
+                container.innerHTML = templatesHtml;
+            }
+
+            loadTemplate(index) {
+                if (index >= 0 && index < this.templates.length) {
+                    const template = this.templates[index];
+                    
+                    // Clear existing form data
+                    this.clearFormData();
+                    
+                    // Reset edit mode if active
+                    if (this.isEditMode) {
+                        this.resetEditMode();
+                    }
+                    
+                    // Template data is stored in the same format as API request
+                    // Convert it to the format expected by populateFormFromLink
+                    const linkData = {
+                        transactionProperties: template.data.transactionProperties,
+                        displayProperties: template.data.displayProperties,
+                        paymentTypesAllowed: template.data.paymentTypesAllowed,
+                        communicationMethods: template.data.communicationMethods
+                    };
+                    
+                    this.populateFormFromLink(linkData);
+                    this.switchTab('create');
+                    this.showAlert(`Template "${template.name}" loaded successfully!`, 'success');
+                }
+            }
+
+            deleteTemplate(index) {
+                if (confirm('Are you sure you want to delete this template?')) {
+                    this.templates.splice(index, 1);
+                    this.saveTemplates();
+                    this.renderTemplates();
+                    this.showAlert('Template deleted successfully!', 'success');
+                }
+            }
+
+            exportTemplates() {
+                const dataStr = JSON.stringify(this.templates, null, 2);
+                const dataUri = 'data:application/json;charset=utf-8,'+ encodeURIComponent(dataStr);
+                
+                const exportFileDefaultName = 'paylink_templates.json';
+                
+                const linkElement = document.createElement('a');
+                linkElement.setAttribute('href', dataUri);
+                linkElement.setAttribute('download', exportFileDefaultName);
+                linkElement.click();
+            }
+
+            importTemplates() {
+                const fileInput = document.getElementById('importTemplatesFile');
+                const file = fileInput.files[0];
+                
+                if (!file) {
+                    this.showAlert('Please select a file to import', 'warning');
+                    return;
+                }
+
+                const reader = new FileReader();
+                reader.onload = (e) => {
+                    try {
+                        const importedTemplates = JSON.parse(e.target.result);
+                        if (Array.isArray(importedTemplates)) {
+                            this.templates = [...this.templates, ...importedTemplates];
+                            this.saveTemplates();
+                            this.renderTemplates();
+                            this.showAlert(`Imported ${importedTemplates.length} templates successfully!`, 'success');
+                        } else {
+                            this.showAlert('Invalid template file format', 'danger');
+                        }
+                    } catch (error) {
+                        this.showAlert('Error reading template file: ' + error.message, 'danger');
+                    }
+                };
+                reader.readAsText(file);
+            }
+
+            // Server-side pagination methods
+            setPage(page) {
+                this.currentPage = Math.max(1, Math.min(page, this.totalPages));
+                this.serverPageNumber = this.currentPage - 1; // Convert to 0-based for API
+                this.loadPaymentLinks(false); // Don't reset page since we're setting it
+            }
+
+            setItemsPerPage(itemsPerPage) {
+                this.itemsPerPage = parseInt(itemsPerPage);
+                this.currentPage = 1;
+                this.serverPageNumber = 0;
+                this.loadPaymentLinks(false); // This will recalculate total pages
+            }
+
+            calculateTotalPages() {
+                this.totalPages = Math.max(1, Math.ceil(this.totalItems / this.itemsPerPage));
+            }
+
+            updatePaginationControls() {
+                const paginationTop = document.getElementById('paginationTop');
+                const paginationBottom = document.getElementById('paginationBottom');
+                
+                // Show/hide pagination controls based on whether there are multiple pages
+                if (this.totalPages > 1) {
+                    paginationTop.style.display = 'flex';
+                    paginationBottom.style.display = 'flex';
+                } else {
+                    paginationTop.style.display = 'none';
+                    paginationBottom.style.display = 'none';
+                }
+
+                // Update page info
+                const startItem = (this.currentPage - 1) * this.itemsPerPage + 1;
+                const endItem = Math.min(this.currentPage * this.itemsPerPage, this.totalItems);
+                const pageInfo = document.getElementById('pageInfo');
+                pageInfo.textContent = `Showing ${startItem}-${endItem} of ${this.totalItems} payment links`;
+
+                // Update pagination buttons
+                const currentPageSpan = document.getElementById('currentPageSpan');
+
+                // Update button states
+                document.getElementById('firstPageItem').classList.toggle('disabled', this.currentPage === 1);
+                document.getElementById('prevPageItem').classList.toggle('disabled', this.currentPage === 1);
+                document.getElementById('nextPageItem').classList.toggle('disabled', this.currentPage === this.totalPages);
+                document.getElementById('lastPageItem').classList.toggle('disabled', this.currentPage === this.totalPages);
+
+                currentPageSpan.textContent = `${this.currentPage} of ${this.totalPages}`;
+
+                // Update page size selector
+                document.getElementById('pageSize').value = this.itemsPerPage.toString();
+            }
+
+            goToFirstPage() {
+                this.setPage(1);
+            }
+
+            goToPreviousPage() {
+                this.setPage(this.currentPage - 1);
+            }
+
+            goToNextPage() {
+                this.setPage(this.currentPage + 1);
+            }
+
+            goToLastPage() {
+                this.setPage(this.totalPages);
+            }
+
+
+            // Date filter utility methods
+            debounceSearch() {
+                // Clear existing timeout
+                if (this.searchTimeout) {
+                    clearTimeout(this.searchTimeout);
+                }
+                
+                // Set new timeout for 500ms
+                this.searchTimeout = setTimeout(() => {
+                    this.loadPaymentLinks();
+                }, 500);
+            }
+
+            clearDateFilters() {
+                document.getElementById('startDate').value = '';
+                document.getElementById('endDate').value = '';
+                this.loadPaymentLinks();
+            }
+
+            setTodayFilter() {
+                const today = new Date();
+                const todayStart = new Date(today.getFullYear(), today.getMonth(), today.getDate());
+                const todayEnd = new Date(today.getFullYear(), today.getMonth(), today.getDate(), 23, 59, 59);
+                
+                document.getElementById('startDate').value = this.formatDateForInput(todayStart);
+                document.getElementById('endDate').value = this.formatDateForInput(todayEnd);
+                this.loadPaymentLinks();
+            }
+
+            setThisWeekFilter() {
+                const today = new Date();
+                const startOfWeek = new Date(today);
+                const endOfWeek = new Date(today);
+                
+                // Get start of week (Sunday)
+                startOfWeek.setDate(today.getDate() - today.getDay());
+                startOfWeek.setHours(0, 0, 0, 0);
+                
+                // Get end of week (Saturday)
+                endOfWeek.setDate(today.getDate() + (6 - today.getDay()));
+                endOfWeek.setHours(23, 59, 59, 999);
+                
+                document.getElementById('startDate').value = this.formatDateForInput(startOfWeek);
+                document.getElementById('endDate').value = this.formatDateForInput(endOfWeek);
+                this.loadPaymentLinks();
+            }
+
+            setThisWeekFilterSilent() {
+                const today = new Date();
+                const startOfWeek = new Date(today);
+                const endOfWeek = new Date(today);
+                
+                // Get start of week (Sunday)
+                startOfWeek.setDate(today.getDate() - today.getDay());
+                startOfWeek.setHours(0, 0, 0, 0);
+                
+                // Get end of week (Saturday)
+                endOfWeek.setDate(today.getDate() + (6 - today.getDay()));
+                endOfWeek.setHours(23, 59, 59, 999);
+                
+                document.getElementById('startDate').value = this.formatDateForInput(startOfWeek);
+                document.getElementById('endDate').value = this.formatDateForInput(endOfWeek);
+                // Don't call loadPaymentLinks() - let the caller handle it
+            }
+
+            formatDateForInput(date) {
+                // Format date for datetime-local input (YYYY-MM-DDTHH:MM)
+                const year = date.getFullYear();
+                const month = String(date.getMonth() + 1).padStart(2, '0');
+                const day = String(date.getDate()).padStart(2, '0');
+                const hours = String(date.getHours()).padStart(2, '0');
+                const minutes = String(date.getMinutes()).padStart(2, '0');
+                
+                return `${year}-${month}-${day}T${hours}:${minutes}`;
+            }
+
+            async makeApiCall(method, endpoint, data = null) {
+                const baseUrl = this.apiUrls[this.currentEnvironment];
+                const url = baseUrl + endpoint;
+                
+                const headers = {
+                    'Content-Type': 'application/json',
+                    'Accept': 'application/json',
+                    'Authorization': 'Basic ' + btoa(`${this.merchantId}:${this.apiKey}`)
+                };
+
+                const options = {
+                    method: method,
+                    headers: headers,
+                    mode: 'cors'
+                };
+
+                if (data && (method === 'POST' || method === 'PUT')) {
+                    options.body = JSON.stringify(data);
+                }
+
+                return fetch(url, options);
+            }
+
+            copyToClipboard(text) {
+                navigator.clipboard.writeText(text).then(() => {
+                    this.showAlert('Copied to clipboard!', 'success', 2000);
+                }).catch(() => {
+                    // Fallback for older browsers
+                    const textArea = document.createElement('textarea');
+                    textArea.value = text;
+                    document.body.appendChild(textArea);
+                    textArea.select();
+                    document.execCommand('copy');
+                    document.body.removeChild(textArea);
+                    this.showAlert('Copied to clipboard!', 'success', 2000);
+                });
+            }
+
+            setLoading(button, loading) {
+                const spinner = button.querySelector('.loading-spinner');
+                if (loading) {
+                    spinner.style.display = 'inline-block';
+                    button.disabled = true;
+                } else {
+                    spinner.style.display = 'none';
+                    button.disabled = false;
+                }
+            }
+
+            loadTestDefaults() {
+                if (!confirm('This will replace all current form data with test values from the Postman collection. Continue?')) {
+                    return;
+                }
+
+                // Clear existing dynamic items
+                this.clearFormData();
+
+                // Set environment (credentials should be configured in Settings tab)
+                document.getElementById('environment').value = 'cert';
+                // Note: Merchant ID and API Key should be configured in Settings tab
+                
+                // Update environment settings
+                this.currentEnvironment = 'cert';
+                this.updateEnvironmentIndicator();
+
+                // Transaction Properties
+                document.getElementById('amount').value = '1052.00';
+                document.getElementById('invoiceNo').value = '100002025';
+                document.getElementById('paymentFeeAmount').value = '10.00';
+                document.getElementById('paymentFeeDescription').value = 'Reindeer delivery Fee';
+                document.getElementById('taxAmount').value = '2.00';
+                document.getElementById('surchargeAmount').value = '';
+
+                // Enable tips and set percentages
+                document.getElementById('includeTip').checked = true;
+                document.getElementById('tipConfiguration').style.display = 'block';
+                
+                // Clear existing tip buttons and add test percentages
+                const tipContainer = document.getElementById('tipPercentages');
+                tipContainer.querySelectorAll('.tip-percentage-btn').forEach(btn => {
+                    if (!['15%', '18%', '20%', '25%'].includes(btn.textContent)) {
+                        btn.remove();
+                    }
+                });
+
+                // Set specific tip percentages as selected
+                document.querySelectorAll('.tip-percentage-btn').forEach(btn => {
+                    const percentage = btn.getAttribute('data-percentage');
+                    if (['0.18', '0.20', '0.25'].includes(percentage)) {
+                        btn.classList.remove('btn-outline-primary');
+                        btn.classList.add('btn-primary');
+                    } else {
+                        btn.classList.remove('btn-primary');
+                        btn.classList.add('btn-outline-primary');
+                    }
+                });
+
+                // Add 28% tip button
+                const tipBtn28 = document.createElement('button');
+                tipBtn28.type = 'button';
+                tipBtn28.className = 'btn btn-primary tip-percentage-btn';
+                tipBtn28.setAttribute('data-percentage', '0.28');
+                tipBtn28.textContent = '28%';
+                tipBtn28.addEventListener('click', () => {
+                    tipBtn28.classList.toggle('btn-outline-primary');
+                    tipBtn28.classList.toggle('btn-primary');
+                });
+                tipContainer.appendChild(tipBtn28);
+
+                // Add line items from Postman collection
+                const lineItems = [
+                    {
+                        amount: 500.00,
+                        description: 'Playstation 5 for Timmy',
+                        quantity: 1,
+                        productCode: 'Some Product Code',
+                        unitOfMeasure: 'Box',
+                        commodityCode: '98792'
+                    },
+                    {
+                        amount: 115.00,
+                        description: 'Robot dogs for Jared and Justin',
+                        quantity: 2,
+                        productCode: 'Some Product Code',
+                        unitOfMeasure: 'Dog',
+                        commodityCode: '98792'
+                    },
+                    {
+                        amount: 300.00,
+                        description: 'Animatronic dinosaur for Alex',
+                        quantity: 1,
+                        productCode: 'Some Product Code',
+                        unitOfMeasure: 'Dinosaur',
+                        commodityCode: '98792'
+                    },
+                    {
+                        amount: 10.00,
+                        description: 'Coal for Anthony',
+                        quantity: 1,
+                        productCode: 'Some Product Code',
+                        unitOfMeasure: 'Pound',
+                        commodityCode: '98792'
+                    }
+                ];
+
+                this.populateLineItems(lineItems);
+
+                // Display Properties
+                document.getElementById('merchantName').value = 'Santas Workshop';
+                document.getElementById('initialMessage').value = 'A Little Help from My Elves?';
+                document.getElementById('thankYouMessage').value = 'Thank you for your business. Until next time!';
+                document.getElementById('additionalMessageHeader').value = 'Ho, ho, ho... help!';
+                document.getElementById('orderItemsHeader').value = 'Your Items';
+                document.getElementById('receiptHeader').value = 'Your Receipt';
+                document.getElementById('invitationSubject').value = 'Invoice from Datacap';
+                document.getElementById('smsReceiptMessage').value = 'Thank You';
+                document.getElementById('requireGoogleCaptcha').checked = true;
+                document.getElementById('additionalMessage').value = 'It seems the holiday magic has been a bit too magical this year. Between delivering a state-of-the-art gaming console, a robot dog that speaks five languages, and that life-sized animatronic dinosaur (seriously, where do you even put that?), the North Pole\'s budget has hit a bit of a chilly patch. While my elves are very talented, they don\'t exactly have MBAs, and it turns out that all these outrageous gifts come with equally outrageous price tags. (Did you know the reindeer now charge overtime for long-haul deliveries?) So, I\'m kindly requesting a little help to keep the holiday spirit alive—and the North Pole running smoothly. See below for payment options. Think of it as a Festive Family Magic Fee. Payable in cookies, but preferably Card or ACH.';
+
+                // Set Santa's color scheme from Postman collection
+                document.getElementById('lightBodyBackground').value = '#FCFCEF';
+                document.getElementById('lightHeaderBackground').value = '#75051E';
+                document.getElementById('lightFontColor').value = '#5C2925';
+                document.getElementById('lightHeaderFontColor').value = '#E6857E';
+                document.getElementById('lightCalloutBackground').value = '#EBE7D9';
+                document.getElementById('lightButtonUnselected').value = '#75051E';
+                document.getElementById('lightButtonHover').value = '#C7000D';
+                document.getElementById('lightButtonSelected').value = '#A8000B';
+                document.getElementById('lightButtonTextUnselected').value = '#EBE7D9';
+                document.getElementById('lightButtonTextHover').value = '#DEDEDE';
+                document.getElementById('lightButtonTextSelected').value = '#D9D9D9';
+                document.getElementById('lightHeaderLogoUrl').value = 'https://upload.wikimedia.org/wikipedia/commons/thumb/4/49/Jonathan_G_Meath_portrays_Santa_Claus.jpg/170px-Jonathan_G_Meath_portrays_Santa_Claus.jpg';
+                
+                document.getElementById('darkBodyBackground').value = '#222222';
+                document.getElementById('darkHeaderBackground').value = '#1a73e8';
+                document.getElementById('darkFontColor').value = '#ffffff';
+                document.getElementById('darkHeaderFontColor').value = '#ffffff';
+                document.getElementById('darkCalloutBackground').value = '#3b3b3b';
+                document.getElementById('darkButtonUnselected').value = '#2e2e2e';
+                document.getElementById('darkButtonHover').value = '#3a3a3a';
+                document.getElementById('darkButtonSelected').value = '#1a73e8';
+                document.getElementById('darkButtonTextUnselected').value = '#d1d1d1';
+                document.getElementById('darkButtonTextHover').value = '#ffffff';
+                document.getElementById('darkButtonTextSelected').value = '#ffffff';
+                document.getElementById('darkHeaderLogoUrl').value = 'https://publicImages.com/images/headerLogoUrlDark.png';
+
+                // Favicon URLs
+                document.getElementById('favicon32x32Url').value = 'https://publicImages.com/images/headerLogoUrlDark.png';
+                document.getElementById('favicon180x180Url').value = 'https://publicImages.com/images/headerLogoUrlDark.png';
+                document.getElementById('favicon192x192Url').value = 'https://publicImages.com/images/headerLogoUrlDark.png';
+
+                // Add payment types - configure with your own MIDs in Settings
+                const paymentTypes = [
+                    {
+                        merchantId: '',
+                        paymentType: 'CreditDebit',
+                        applePayMid: '',
+                        googlePayBusinessId: ''
+                    },
+                    {
+                        merchantId: '',
+                        paymentType: 'ACH',
+                        applePayMid: '',
+                        googlePayBusinessId: ''
+                    },
+                    {
+                        merchantId: '',
+                        paymentType: 'Gift',
+                        applePayMid: '',
+                        googlePayBusinessId: ''
+                    }
+                ];
+
+                this.populatePaymentTypes(paymentTypes);
+
+                // Twilio credentials should be configured in Settings tab
+                // document.getElementById('twilioAccountSid').value = '';
+                // document.getElementById('twilioApiKey').value = '';
+                // document.getElementById('twilioApiSecret').value = '';
+                // document.getElementById('twilioFromPhoneNumber').value = '';
+
+                // Update calculations
+                this.updateCalculations();
+
+                // Switch to create tab if we're not already there
+                this.switchTab('create');
+                
+                this.showAlert('Test defaults loaded successfully! Sample payment link data ready. Configure your Merchant ID, API Key, and Payment Type MIDs in Settings before creating.', 'success');
+            }
+
+            clearFormData() {
+                // Clear existing line items (only from lineItems container)
+                document.querySelectorAll('#lineItems .item-row').forEach(item => {
+                    item.remove();
+                });
+
+                // Clear existing payment types
+                document.querySelectorAll('#paymentTypes .item-row').forEach(item => {
+                    item.remove();
+                });
+
+                // Clear existing communication methods
+                document.querySelectorAll('#communicationMethods .item-row').forEach(item => {
+                    item.remove();
+                });
+
+                // Reset counters
+                this.lineItemCount = 0;
+                this.paymentTypeCount = 0;
+                this.communicationMethodCount = 0;
+            }
+
+            populateLineItems(items) {
+                items.forEach(item => {
+                    this.addLineItem();
+                    const currentItem = document.getElementById(`lineItem_${this.lineItemCount}`);
+                    
+                    currentItem.querySelector('.item-amount').value = item.amount;
+                    currentItem.querySelector('.item-description').value = item.description;
+                    currentItem.querySelector('.item-quantity').value = item.quantity;
+                    currentItem.querySelector('.item-product-code').value = item.productCode;
+                    currentItem.querySelector('.item-unit-measure').value = item.unitOfMeasure;
+                    currentItem.querySelector('.item-commodity-code').value = item.commodityCode;
+                });
+            }
+
+            populatePaymentTypes(types) {
+                types.forEach(type => {
+                    this.addPaymentType();
+                    const currentType = document.getElementById(`paymentType_${this.paymentTypeCount}`);
+                    
+                    currentType.querySelector('.payment-merchant-id').value = type.merchantId;
+                    currentType.querySelector('.payment-type').value = type.paymentType;
+                    currentType.querySelector('.apple-pay-mid').value = type.applePayMid;
+                    currentType.querySelector('.google-pay-business-id').value = type.googlePayBusinessId;
+                });
+            }
+
+            previewPaymentLink() {
+                if (!this.validateForm()) {
+                    return;
+                }
+
+                try {
+                    const paymentRequestData = this.buildPaymentRequestData();
+                    const jsonContent = JSON.stringify(paymentRequestData, null, 2);
+                    document.getElementById('previewJsonContent').textContent = jsonContent;
+                    
+                    // Show the modal
+                    const modal = new bootstrap.Modal(document.getElementById('previewModal'));
+                    modal.show();
+                } catch (error) {
+                    this.showAlert(`Error generating preview: ${error.message}`, 'danger');
+                }
+            }
+
+            copyPreviewJson() {
+                const jsonContent = document.getElementById('previewJsonContent').textContent;
+                this.copyToClipboard(jsonContent);
+            }
+
+            showAlert(message, type, duration = 5000) {
+                const alertDiv = document.createElement('div');
+                alertDiv.className = `alert alert-${type} alert-dismissible fade show position-fixed`;
+                alertDiv.style.cssText = 'top: 80px; right: 20px; z-index: 1050; min-width: 300px;';
+                
+                alertDiv.innerHTML = `
+                    ${message}
+                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                `;
+                
+                document.body.appendChild(alertDiv);
+                
+                // Auto-dismiss after duration
+                setTimeout(() => {
+                    if (alertDiv.parentNode) {
+                        alertDiv.remove();
+                    }
+                }, duration);
+            }
+        }
+
+        // Initialize the application
+        let payLinkManager;
+        document.addEventListener('DOMContentLoaded', () => {
+            payLinkManager = new PayLinkManager();
+        });
+    </script>
+</body>
+</html>
