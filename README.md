@@ -139,75 +139,74 @@ paylink-management-tool/
 └── .gitignore                      # Git ignore file
 ```
 
+## ⚠️ Important: Credential Security Notice
+
+> **This sample project is intended for use with CERTIFICATION (TESTING) CREDENTIALS ONLY.**
+>
+> The current implementation stores API credentials locally in the browser. **This approach is acceptable only when using certification/test credentials** and should **NEVER** be used with production credentials.
+>
+> **For any production implementation, credentials must be retrieved and managed server-side — they should never be stored in the browser.**
+
 ## Security Considerations
 
-### Sample Project Security
+### Sample Project Security — Certification Use Only
 
-This tool is designed as a **sample/demo application** to help partners understand and integrate with the PayLink API. The current implementation includes:
+This tool is designed as a **sample/demo application** to help partners understand and integrate with the PayLink API. It is built for use in a **certification (testing) environment** where compromised credentials carry no financial risk.
 
-- **Client-Side Encryption**: Credentials are encrypted using AES-256-GCM before being stored in browser localStorage
-- **Encryption Key**: A unique encryption key is generated per browser and stored separately in localStorage
+The current implementation includes client-side encryption of credentials (AES-256-GCM in browser localStorage), which provides a basic layer of obfuscation. However, **this is not a substitute for proper server-side credential management** and does not provide adequate protection for production API keys.
 
-**What this protects against:**
+**What client-side storage protects against:**
 - Casual viewing of browser storage
 - Simple scraping tools
 - Credentials being immediately visible in DevTools
 
-**What this does NOT protect against:**
+**What client-side storage does NOT protect against:**
 - Malicious JavaScript running on the same page (XSS attacks)
 - Someone with full access to the browser or computer
 - The encryption key is stored alongside the encrypted data in localStorage
 
-### Production Deployment Recommendations
+### 🚨 Production Deployment: Server-Side Credentials Required
 
-For production implementations, we strongly recommend the following security enhancements:
+**For any production deployment, you MUST move credential handling to a backend server.** Production API credentials should never be stored in or transmitted to the browser.
 
-#### 1. Server-Side Credential Storage (Recommended)
-
-Instead of storing API credentials in the browser, implement a backend service:
+The recommended architecture for production:
 
 ```
-Browser → Your Backend Server → PayLink API
+Browser (UI only) → Your Backend Server (credentials stored here) → PayLink API
 ```
 
-**Benefits:**
-- Credentials never touch the browser
-- Centralized credential management
-- Audit logging capabilities
-- Can implement rate limiting and additional security controls
+**Why this is required for production:**
+- Browser storage is inherently insecure for sensitive credentials
+- Client-side code can be inspected, modified, or exploited
+- Production credentials grant access to real financial transactions
+- Regulatory and PCI compliance requirements demand server-side credential management
 
 **Implementation approach:**
-- Create a backend API (Node.js, .NET, Python, etc.)
-- Store credentials securely on the server (environment variables, secrets manager)
-- Frontend calls your backend, which proxies requests to PayLink API
-- Implement user authentication to control access
+- Create a backend API (Node.js, .NET, Python, etc.) that acts as a proxy
+- Store production credentials securely on the server using environment variables or a secrets manager (e.g., AWS Secrets Manager, Azure Key Vault, HashiCorp Vault)
+- The frontend calls your backend — your backend authenticates with the PayLink API on behalf of the user
+- Implement user authentication and authorization to control who can create and manage payment links
 
-#### 2. Environment Variables
+### Additional Production Security Recommendations
 
-Never hardcode credentials. Use environment variables or a secrets management service:
-- AWS Secrets Manager
-- Azure Key Vault
-- HashiCorp Vault
-- Environment variables on your server
+#### 1. HTTPS Only
 
-#### 3. HTTPS Only
+Always deploy behind HTTPS in production. Never transmit credentials or payment data over unencrypted connections.
 
-Always deploy behind HTTPS in production. Never transmit credentials over unencrypted connections.
-
-#### 4. Access Controls
+#### 2. Access Controls
 
 - Implement user authentication before allowing access to the tool
 - Use role-based access control (RBAC) for different permission levels
 - Log all payment link creation and management actions
 
-#### 5. Content Security Policy (CSP)
+#### 3. Content Security Policy (CSP)
 
 Add CSP headers to prevent XSS attacks:
 ```
 Content-Security-Policy: default-src 'self'; script-src 'self' cdn.jsdelivr.net; style-src 'self' cdn.jsdelivr.net;
 ```
 
-#### 6. API Key Rotation
+#### 4. API Key Rotation
 
 - Rotate API keys periodically
 - Use separate API keys for certification vs. production
@@ -216,8 +215,8 @@ Content-Security-Policy: default-src 'self'; script-src 'self' cdn.jsdelivr.net;
 ### Additional Security Notes
 
 - **API Keys**: Never commit API keys to version control
-- **Twilio Secrets**: Twilio credentials are sent with payment requests for SMS functionality - ensure your deployment is secure
-- **Browser Storage**: If users uncheck "Save credentials locally", no credentials are persisted
+- **Twilio Secrets**: Twilio credentials are sent with payment requests for SMS functionality — ensure your deployment is secure
+- **Browser Storage**: If users uncheck "Save credentials locally", no credentials are persisted. Even so, **this does not make the tool suitable for production credentials** — use server-side storage instead
 
 ## Browser Support
 
