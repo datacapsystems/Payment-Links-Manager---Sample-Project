@@ -1,5 +1,13 @@
 # Payment Link Management Tool
 
+## ⚠️ Important: Credential Security Notice
+
+> **This sample project is intended for use with CERTIFICATION (TESTING) CREDENTIALS ONLY.**
+>
+> The current implementation stores API credentials locally in the browser. **This approach is acceptable only when using certification/test credentials** and should **NEVER** be used with production credentials.
+>
+> **For any production implementation, credentials must be retrieved and managed server-side — they should never be stored in the browser.**
+
 A web-based management interface for creating and managing Datacap payment links. This single-page HTML application provides a complete solution for merchants to create, manage, and track payment links.
 
 ## Features
@@ -138,14 +146,6 @@ paylink-management-tool/
 ├── LICENSE                         # MIT License
 └── .gitignore                      # Git ignore file
 ```
-
-## ⚠️ Important: Credential Security Notice
-
-> **This sample project is intended for use with CERTIFICATION (TESTING) CREDENTIALS ONLY.**
->
-> The current implementation stores API credentials locally in the browser. **This approach is acceptable only when using certification/test credentials** and should **NEVER** be used with production credentials.
->
-> **For any production implementation, credentials must be retrieved and managed server-side — they should never be stored in the browser.**
 
 ## Security Considerations
 
